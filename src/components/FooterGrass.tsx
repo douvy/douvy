@@ -71,11 +71,17 @@ const NARROW = {
 // can't be fitted under it; it stands over the bottom of the first screen
 // instead, and sinks away as the page scrolls.
 const PHONE = {
-  // Mobile Safari floats its toolbar over the bottom of the page and doesn't
-  // report how tall it is. This much of the strip is assumed to be behind it.
-  barAllowance: 90,
-  // ...and this much shows above that
-  showAbove: 110,
+  // At the top of the page the flowers rise to just under the hero's buttons.
+  // The top of the planting is nearly empty (only the tallest tips reach it),
+  // so the strip itself comes this much higher than that
+  headroom: 34,
+  // The buttons can be near or below the fold, so within these limits
+  minPeek: 78,
+  maxPeek: 200,
+  // The butterfly sits this far below the top of the planting, among the
+  // flower heads, and to the right of the buttons
+  butterflyDrop: 76,
+  butterflyLeft: "72vw",
   // Fully sunk after scrolling this fraction of the screen height
   sinkOver: 0.9,
 };
@@ -178,7 +184,7 @@ export default function FooterGrass(): React.ReactElement {
   // How much of the planting shows at the top of the page. The lowest part
   // always stays below the window there, even when there's room to spare.
   const peek = phone
-    ? PHONE.barAllowance + PHONE.showAbove
+    ? Math.min(PHONE.maxPeek, Math.max(PHONE.minPeek, room + PHONE.headroom))
     : room < MIN_ROOM
       ? 0
       : Math.min(height - below, room);
@@ -268,6 +274,12 @@ export default function FooterGrass(): React.ReactElement {
     "--peek-offset": `${height - peek + sunk * (peek + 12)}px`,
     ...PALETTES[theme],
   };
+  // Its usual place near the ground is below the screen on a phone until the
+  // strip is fully up
+  if (phone && phase !== "end") {
+    style["--butterfly-bottom"] = `${height - PHONE.butterflyDrop}px`;
+    style["--butterfly-left"] = PHONE.butterflyLeft;
+  }
 
   return (
     // The outer div reserves the strip's place at the end of the page; the
