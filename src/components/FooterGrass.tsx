@@ -67,24 +67,29 @@ const NARROW = {
   defaultHeight: 360,
 };
 
-// Phones (narrow and touch). The hero is taller than the screen, so the strip
-// can't be fitted under it; it stands over the bottom of the first screen
-// instead, and sinks away as the page scrolls.
+// Phones (narrow and touch). Sized like any narrow window, to the room under
+// the hero's buttons, but the strip always shows there, however little room
+// there is, and sinks away as the page scrolls.
 const PHONE = {
-  // At the top of the page the flowers rise to just under the hero's buttons.
-  // The top of the planting is nearly empty (only the tallest tips reach it),
-  // so the strip itself comes this much higher than that
-  headroom: 34,
-  // The buttons can be near or below the fold, so within these limits
-  minPeek: 78,
-  maxPeek: 200,
-  // The butterfly sits this far below the top of the planting, among the
-  // flower heads, and to the right of the buttons
-  butterflyDrop: 76,
-  butterflyLeft: "72vw",
+  // Shown when the buttons are below the fold, with nothing to stay clear of
+  peekPastFold: 60,
+  // ...and at least this when they are on screen. Most of the planting is
+  // then to the right of the buttons, where it can stand taller.
+  minPeek: 12,
+  minHeight: 84,
   // Fully sunk after scrolling this fraction of the screen height
   sinkOver: 0.9,
+  // The butterfly's usual place is low on the left, which is under the
+  // buttons or below the screen here, so it sits to their right instead
+  butterflyLeft: "72vw",
 };
+
+/** Room for the strip on a phone, from the measured room under the buttons. */
+function phoneRoom(measured: number): number {
+  // A button is about 44px tall, so past this they are off the screen
+  return measured < -44 ? PHONE.peekPastFold : Math.max(PHONE.minPeek, measured);
+}
+
 // Less room than this would show only a sliver of leaf tips, so show nothing
 const MIN_ROOM = 28;
 
@@ -127,16 +132,16 @@ export default function FooterGrass(): React.ReactElement {
   const { width, height, canvas, below, phone, layers } = useMemo(() => {
     // Screen width, not window width, so widening the window never runs out
     const width = Math.min(MAX_WIDTH, Math.max(window.innerWidth, window.screen.width) + 80);
-    const initialRoom = measureRoom();
     const narrow = window.innerWidth < NARROW_BELOW;
     const phone = narrow && window.matchMedia("(pointer: coarse)").matches;
+    const initialRoom = phone ? phoneRoom(measureRoom()) : measureRoom();
     const below = narrow ? NARROW.belowWindowAtTop : BELOW_WINDOW_AT_TOP;
     const height =
-      phone || initialRoom < MIN_ROOM
+      !phone && initialRoom < MIN_ROOM
         ? narrow
           ? NARROW.defaultHeight
           : DEFAULT_HEIGHT
-        : Math.min(MAX_HEIGHT, Math.max(narrow ? NARROW.minHeight : MIN_HEIGHT, initialRoom + below));
+        : Math.min(MAX_HEIGHT, Math.max(phone ? PHONE.minHeight : narrow ? NARROW.minHeight : MIN_HEIGHT, initialRoom + below));
 
     const column = document.querySelector(".hero > div > div")?.getBoundingClientRect();
     const columnLeft = column ? column.left : 0;
@@ -150,7 +155,7 @@ export default function FooterGrass(): React.ReactElement {
     const buttonRow = document.querySelector(".intro > p:last-child");
     const lastButton = buttonRow?.querySelector("a:last-of-type");
     const bio = buttonRow?.previousElementSibling;
-    if (narrow && !phone && initialRoom >= MIN_ROOM && buttonRow && lastButton && bio) {
+    if (narrow && (phone || initialRoom >= MIN_ROOM) && buttonRow && lastButton && bio) {
       besideButtonsFrom = lastButton.getBoundingClientRect().right + 16;
       besideButtonsExtra = Math.max(0, buttonRow.getBoundingClientRect().bottom - bio.getBoundingClientRect().bottom - 4);
     }
@@ -184,7 +189,7 @@ export default function FooterGrass(): React.ReactElement {
   // How much of the planting shows at the top of the page. The lowest part
   // always stays below the window there, even when there's room to spare.
   const peek = phone
-    ? Math.min(PHONE.maxPeek, Math.max(PHONE.minPeek, room + PHONE.headroom))
+    ? Math.min(height - below, phoneRoom(room))
     : room < MIN_ROOM
       ? 0
       : Math.min(height - below, room);
@@ -277,7 +282,7 @@ export default function FooterGrass(): React.ReactElement {
   // Its usual place near the ground is below the screen on a phone until the
   // strip is fully up
   if (phone && phase !== "end") {
-    style["--butterfly-bottom"] = `${height - PHONE.butterflyDrop}px`;
+    style["--butterfly-bottom"] = `${height - peek + 6}px`;
     style["--butterfly-left"] = PHONE.butterflyLeft;
   }
 
