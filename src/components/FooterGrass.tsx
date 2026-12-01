@@ -276,7 +276,9 @@ export default function FooterGrass(): React.ReactElement {
     "--planting": `${height}px`,
     // How far down the strip sits while peeking (see globals.css). The extra
     // canvas above the planting doesn't change this: it is bottom-anchored.
-    "--peek-offset": `${height - peek + sunk * (peek + 12)}px`,
+    // Sinking has to clear the whole canvas, not just the part that peeks:
+    // the taller plants beside the buttons stand above it.
+    "--peek-offset": `${height - peek + sunk * (canvas - height + peek + 12)}px`,
     ...PALETTES[theme],
   };
   // Its usual place near the ground is below the screen on a phone until the
