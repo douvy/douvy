@@ -151,7 +151,7 @@ export default function Home(): React.ReactElement {
           <div className="w-full md:w-10/12 lg:w-8/12 px-4">
             <div className="intro relative">
               <div className="flex flex-row items-start justify-start flex-wrap">
-                <h1 className="name max-w-[300px] inline-block order-1 md:order-1 text-[57px] text-highlight leading-[1.3] mb-7 sm:mb-10">
+                <h1 className="name max-w-[300px] inline-block order-1 md:order-1 text-[57px] text-highlight leading-[1.3] mb-3 sm:mb-10">
                   hello<span className="move ml-[3px]">,</span>
                   <br />
                   I'm{" "}
