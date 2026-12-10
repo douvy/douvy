@@ -185,13 +185,13 @@ export default function Home(): React.ReactElement {
                 </StripedFrame>
               </div>
               <div className="clear-both w-full"></div>
-              {/* Bio: three sentences up front (who, and the ask); the rest
+              {/* Bio: four sentences up front (who, and the ask); the rest
                   opens on "more" */}
               <div className={`pt-2 mt-4 md:mt-10 mb-8 sm:mb-0 leading-8 text-[15px] sm:text-[17px] italic ${theme === "dark" ? "text-muted" : "text-[#4c5461]"}`}>
                 <p>
-                  Design engineer and researcher, 9+ years in crypto. I build
-                  with agents daily. Looking for a team I believe in to go all
-                  in with.{" "}
+                  Design engineer, obsessive researcher, and pattern matcher.
+                  9+ years in crypto. I build with agents daily. Looking for a
+                  team I believe in to go all in with.{" "}
                   <button
                     type="button"
                     onClick={() => setIsBioOpen((open) => !open)}
@@ -205,10 +205,9 @@ export default function Home(): React.ReactElement {
                 {isBioOpen && (
                   <p id="bio-more" className="mt-8">
                     I prototype and ship interfaces directly in the browser,
-                    idea to production. Pattern matcher. We can build protocols
-                    that work better than financial institutions. Active in
-                    crypto and AI through learning, exploring, trading, and
-                    posting on twitter.
+                    idea to production. We can build protocols that work better
+                    than financial institutions. Active in crypto and AI through
+                    learning, exploring, trading, and posting on twitter.
                   </p>
                 )}
               </div>
