@@ -320,11 +320,13 @@
 .header-char .hc-ink { fill: none; stroke: var(--ink); stroke-linecap: round; }
 .header-char .hc-paper { fill: none; stroke: var(--paper); stroke-linecap: round; }
 .header-char .hc-dot { fill: var(--ink); }
+.header-char .hc-eye { fill: var(--paper); stroke: var(--ink); stroke-width: 0.6; stroke-linejoin: round; }
+.header-char .hc-iris { fill: var(--ink); opacity: 0.45; }
 .header-char .hc-thin { fill: none; stroke: var(--ink); stroke-width: 0.7; stroke-linecap: round; }
 
 /* Up and down behind the line */
 .header-char .hc-head {
-    transform: translateY(calc(var(--peek-y, 14) * 1px));
+    transform: translateY(calc(var(--peek-y, 16.5) * 1px));
 }
 
 .header-char .hc-gaze {

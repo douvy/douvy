@@ -9,11 +9,11 @@ const PALETTES = {
 
 // Drawing units (viewBox 34x34, the header line at y=30).
 // How far below its full-peek position the head sits when fully ducked
-const TRAVEL = 14;
+const TRAVEL = 16.5;
 // `peek` values: 0 is under the line, 1 is the normal peek
 const PEEK = {
   ducked: 0.12, // a sliver of scalp
-  eyes: 0.68, // eyes just over the line
+  eyes: 0.93, // eyes just over the line
   up: 1,
   hover: 1.22, // stretches up when pointed at
   out: 1.23, // the whole head, standing on the line
@@ -70,9 +70,23 @@ interface HeaderCharacterProps {
   rollRef: React.MutableRefObject<(() => boolean) | null>;
 }
 
-// Not a true circle: a touch wider than tall, and each quarter is different
-const HEAD =
-  'M17 14.6C22.6 14.4 26.9 18.4 26.8 23.8C26.7 29.4 22.5 33.3 16.9 33.2C11.3 33.1 7.2 29.2 7.3 23.7C7.4 18.4 11.5 14.8 17 14.6Z';
+// The head is traced from the profile drawing (its tilt and three-quarter
+// turn included, which is why nothing here is symmetric). The face is only
+// the part that shows under the hair: full cheeks and a small chin set left
+// of centre. Its top edge is hidden by the hair, which is drawn over it.
+const FACE =
+  'M8.9 21L8.8 24.5C8.8 28 9.5 30.4 11.7 31.8C12.9 32.6 14.2 33 15.5 33C17.2 33 20.5 32.1 22.6 31C24 30.2 24.8 29.3 25 28L24.8 21Z';
+
+// The hair is one closed shape, wider than the face, like a cap: a big
+// smooth dome that comes down evenly on both sides to about eye level, a
+// short tip at each end, and along its lower edge a side-swept fringe -
+// parted high and left of centre, one lock under the part, then a long
+// line across to the right temple.
+const HAIR =
+  'M6.5 23.9C6.3 17.8 11.2 11.4 17.9 11.4C24.9 11.3 29 16.6 28.5 23.6C28.4 25.4 27.7 26.7 26.5 27.8L25.6 24.5L24.1 23.4C21.7 23.3 19.4 22.7 17.2 22.2L16.7 22.9L14.1 19.5C12.6 20 10.6 21.3 8.9 24.5L8.2 26.3L7.6 24.5Z';
+
+// Where the top of the hair is, in drawing units
+const HEAD_TOP = 11.38;
 
 // The body it turns out to have when it jumps down to sit on an arch: short
 // torso, two arms, two legs. Each limb is drawn twice - a stroke in ink,
@@ -319,7 +333,7 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
         // Lands on top of the head as it is when fully up
         const box = link.getBoundingClientRect();
         const unit = box.width / 34;
-        guest = callButterfly({ x: box.left + 17 * unit, y: box.top + 14.6 * unit - 7 });
+        guest = callButterfly({ x: box.left + 17 * unit, y: box.top + HEAD_TOP * unit - 7 });
         guestRef.current = guest;
         visited = guest !== null;
       }
@@ -731,17 +745,30 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
           <Body />
           <g className="hc-clip" clipPath="url(#hc-above-line)">
             <g className="hc-head">
-              {/* Bare round head, seen head on. Each ear is a small bump
-                  with a slight point - the nod to the profile picture. */}
-              <path d="M8 22.4L5.9 23.4L8 25.2" className="hc-shape" />
-              <path d="M26.2 22.2L28.2 23.2L26.3 25" className="hc-shape" />
-              <path d={HEAD} className="hc-shape" />
+              {/* Face, the one ear the hair leaves showing, eyes and
+                  brows, then the hair over the top (it covers the outer
+                  end of the left brow, as in the drawing). */}
+              <path d="M25 27.8C27 27.3 27.3 30.4 24.5 30.7" className="hc-shape" />
+              <path d={FACE} className="hc-shape" />
               <g className="hc-gaze">
                 <g className="hc-eyes">
-                  <circle cx="13.2" cy="22.2" r="1.5" className="hc-dot" />
-                  <circle cx="20.9" cy="22" r="1.5" className="hc-dot" />
+                  {/* Three tones: an outlined eye, a half-tone iris, a
+                      solid pupil, and a heavier upper lid. The right eye
+                      is larger - it is the nearer one. */}
+                  <path d="M9.3 26.2C9.8 24.6 12.3 24.4 13.1 25.7C13.4 27.4 12.5 27.9 11.2 27.9C10 27.9 9.1 27.3 9.3 26.2Z" className="hc-eye" />
+                  <circle cx="11.3" cy="26.3" r="1.41" className="hc-iris" />
+                  <circle cx="11.3" cy="26.3" r="0.73" className="hc-dot" />
+                  <path d="M9.1 26.3C9.7 24.6 12.4 24.3 13.3 25.8" className="hc-ink" strokeWidth="1" />
+                  <path d="M22.1 27.1C21.5 25.5 18.7 25.4 17.7 26.6C17.4 28.6 18.4 29.4 19.8 29.4C21.2 29.4 22.3 28.6 22.1 27.1Z" className="hc-eye" />
+                  <circle cx="19.9" cy="27.5" r="1.64" className="hc-iris" />
+                  <circle cx="19.9" cy="27.5" r="0.88" className="hc-dot" />
+                  <path d="M22.3 27.3C21.6 25.4 18.7 25.2 17.5 26.7" className="hc-ink" strokeWidth="1" />
                 </g>
+                {/* One brow slanting in, one flat - the deadpan look */}
+                <path d="M9.2 22.5L13.4 23.6" className="hc-thin" />
+                <path d="M17.7 24.2L22.9 24.3" className="hc-thin" />
               </g>
+              <path d={HAIR} className="hc-shape" />
             </g>
           </g>
           </g>

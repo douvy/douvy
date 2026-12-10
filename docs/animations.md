@@ -60,6 +60,9 @@ The profile picture's script calls `findCollageDaisy()` and, if it gets one,
 - Someone behind the header's border, peeking over it: the top of a head,
   two eyes, and two hands on the line. No body is drawn. It is also the home
   link.
+- The head (`FACE`, `HAIR`, eyes, brows) is traced from a reference drawing
+  of the profile picture, so it is deliberately not symmetric. Hair is drawn
+  last, over the face. `HEAD_TOP` is where the butterfly lands.
 - Behaviour: scrolling makes it duck (`PEEK.ducked`). When the page stops it
   rises to eye level (`PEEK.eyes`) and looks left and right for `WARY_MS`,
   then comes up (`PEEK.up`). Pointing at it stretches it up (`PEEK.hover`).
