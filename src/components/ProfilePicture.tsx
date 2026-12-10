@@ -2,44 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { createBlowDaisy, findCollageDaisy, type BlowDaisy, type CollageDaisy } from '@/components/blowDaisy';
 
-type Look = 'normal' | 'glasses';
-
-interface LookConfig {
-  open: string;
-  /** Omitted for looks that hide the eyes. */
-  blink?: string;
-  /** How long the look stays before sliding to the next one (ms). */
-  dwell: number;
-  next: Look;
-}
-
-// The cycle: normal -> glasses -> normal. The first change comes
-// early so visitors who only stay a few seconds still see one.
-const LOOKS: Record<Look, LookConfig> = {
-  normal: { open: '/img/milady-no-bg.png', blink: '/img/milady-blink.png', dwell: 6000, next: 'glasses' },
-  // No blink frame: the eyes are behind opaque lenses
-  glasses: { open: '/img/milady-glasses.png', dwell: 14000, next: 'normal' },
-};
-const normalSrc = LOOKS.normal.open;
+const normalSrc = '/img/milady-no-bg.png';
+const blinkSrc = '/img/milady-blink.png';
 const mouthOpenSrc = '/img/milady-mouth-open.png';
+const allSrcs = [normalSrc, blinkSrc, mouthOpenSrc];
 
-const allSrcs = [
-  ...Object.values(LOOKS).flatMap((look) => (look.blink ? [look.open, look.blink] : [look.open])),
-  mouthOpenSrc,
-];
+// The animation runs in rounds of this length. Each round has one mouth
+// event: usually a brief open mouth, sometimes the daisy.
+const ROUND_MS = 20000;
 
-// A daisy from the footer strip floats up to her the first time she shows the
-// normal look, then every Nth time after - every cycle would wear thin
+// A daisy from the footer strip floats up to her in the first round, then
+// every Nth round after - every round would wear thin
 const DAISY_EVERY = 3;
 // How long she is on screen before the daisy lifts off. It crosses the bio
 // on its way up, so it waits until a visitor has had time to read the name
 // and the first paragraph (about 30 words).
 const DAISY_STARTS_AT = 8000;
-
-const SLIDE_OUT_MS = 1150;
-const SLIDE_IN_MS = 1100;
-// Beat with the frame empty between sliding out and dropping back in
-const SLIDE_GAP_MS = 220;
 
 const between = (min: number, max: number): number => min + Math.random() * (max - min);
 
@@ -63,18 +41,15 @@ export default function ProfilePicture(): React.ReactElement {
     if (!isLoaded || !pfp || !container) return;
 
     const imgs = Array.from(pfp.querySelectorAll('img'));
-    let look: Look = 'normal';
     let timer: ReturnType<typeof setTimeout> | undefined;
     let endSleep: (() => void) | undefined;
-    let slide: Animation | undefined;
-    let sliding = false;
-    // Set by a click/tap: cut the current look short and slide to the next
+    // Set by a click/tap: cut the current round short; she opens her mouth
     let skipRequested = false;
     let daisy: BlowDaisy | undefined;
     // True while the daisy hangs in front of her, waiting to be blown
     let daisyWaiting = false;
     let blowNow = false;
-    let visitsUntilDaisy = 0;
+    let roundsUntilDaisy = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const show = (src: string): void => {
@@ -108,18 +83,15 @@ export default function ProfilePicture(): React.ReactElement {
       });
       onActivityChange();
     });
-    // Observe the frame, not #pfp itself - #pfp slides out of it mid-animation
     observer.observe(container);
     document.addEventListener('visibilitychange', onActivityChange);
     const whenActive = (): Promise<void> =>
       isActive() ? Promise.resolve() : new Promise((resolve) => { wake = resolve; });
 
     const blink = async (): Promise<void> => {
-      const { open, blink: closed } = LOOKS[look];
-      if (!closed) return;
-      show(closed);
+      show(blinkSrc);
       await sleep(200); // 200ms reads as a natural blink
-      show(open);
+      show(normalSrc);
     };
 
     const doubleBlink = async (): Promise<void> => {
@@ -131,7 +103,7 @@ export default function ProfilePicture(): React.ReactElement {
     const moveMouth = async (): Promise<void> => {
       show(mouthOpenSrc);
       await sleep(800);
-      show(LOOKS[look].open);
+      show(normalSrc);
     };
 
     // A daisy floats up from the footer strip to her mouth, she blows, the
@@ -163,7 +135,7 @@ export default function ProfilePicture(): React.ReactElement {
         const scattered = flower.scatter();
         scattered.catch(() => {}); // settles after leave(); handled by the await below
         await sleep(850);
-        show(LOOKS[look].open);
+        show(normalSrc);
         // She watches what's left wobble to a stop before it sinks away
         await sleep(900);
         await blink();
@@ -179,83 +151,36 @@ export default function ProfilePicture(): React.ReactElement {
       }
     };
 
-    // Slide down out of the frame, swap the look while hidden, bounce back in
-    // from the top. Web Animations keep the transform on the compositor.
-    const slideTo = async (next: Look): Promise<void> => {
-      const setBorder = (value: string): void => {
-        imgs.forEach((img) => { img.style.border = value; });
-      };
-
-      sliding = true;
-      setBorder('none'); // the image border looks wrong while it moves
-      // Out: a small lift first, like winding up, then the drop
-      slide = pfp.animate(
-        [
-          { transform: 'translateY(0)', easing: 'ease-out' },
-          { transform: 'translateY(-4%)', offset: 0.2, easing: 'cubic-bezier(0.55, 0, 0.75, 0.3)' },
-          { transform: 'translateY(100%)' },
-        ],
-        { duration: SLIDE_OUT_MS, fill: 'forwards' }
-      );
-      await slide.finished;
-
-      look = next;
-      show(LOOKS[look].open);
-
-      // In: drops from above, lands a little past rest, and settles back
-      const slideOut = slide;
-      slide = pfp.animate(
-        [
-          { transform: 'translateY(-100%)', easing: 'cubic-bezier(0.3, 0.6, 0.35, 1)' },
-          { transform: 'translateY(5%)', offset: 0.6, easing: 'ease-in-out' },
-          { transform: 'translateY(-1.5%)', offset: 0.82, easing: 'ease-in-out' },
-          { transform: 'translateY(0)' },
-        ],
-        { duration: SLIDE_IN_MS, delay: SLIDE_GAP_MS, fill: 'both' }
-      );
-      slideOut.cancel();
-      await slide.finished;
-
-      slide.cancel(); // resting position comes from the inline style again
-      setBorder('');
-      sliding = false;
-    };
-
-    // Hold the current look for its dwell time, blinking at irregular
-    // intervals (a fixed interval looks mechanical). Returns early on skip.
-    const dwell = async (): Promise<void> => {
+    // One round: blinks at irregular intervals (a fixed interval looks
+    // mechanical) and one mouth event. Returns early on skip.
+    const round = async (): Promise<void> => {
       skipRequested = false;
-      const { blink: canBlink } = LOOKS[look];
 
-      // The normal look gets one mouth event: usually a brief open mouth,
-      // sometimes the daisy
-      const daisyDue = look === 'normal' && !reducedMotion && visitsUntilDaisy <= 0;
-      if (look === 'normal' && !daisyDue) visitsUntilDaisy--;
-      const mouthAt = look === 'normal' ? (daisyDue ? DAISY_STARTS_AT : 3000) : undefined;
+      const daisyDue = !reducedMotion && roundsUntilDaisy <= 0;
+      if (!daisyDue) roundsUntilDaisy--;
+      const mouthAt = daisyDue ? DAISY_STARTS_AT : 3000;
       // No scheduled blinks during the daisy; it does its own
       const mouthLasts = daisyDue ? 14000 : 1300;
-      // A daisy visit lasts until the daisy is done (cues run one at a time,
+      // A daisy round lasts until the daisy is done (cues run one at a time,
       // so the closing cue simply waits its turn)
-      const duration = daisyDue ? DAISY_STARTS_AT + 500 : LOOKS[look].dwell;
+      const duration = daisyDue ? DAISY_STARTS_AT + 500 : ROUND_MS;
 
       type Cue = { at: number; run: () => Promise<void> };
-      const cues: Cue[] = [{ at: duration, run: async () => {} }];
-      if (mouthAt !== undefined) {
-        cues.push({
+      const cues: Cue[] = [
+        { at: duration, run: async () => {} },
+        {
           at: mouthAt,
           run: async () => {
             if (!daisyDue) return moveMouth();
-            visitsUntilDaisy = DAISY_EVERY - 1;
+            roundsUntilDaisy = DAISY_EVERY - 1;
             await blowDaisy(findCollageDaisy(container));
           },
-        });
-      }
-      if (canBlink) {
-        for (let at = between(800, 1800); at < duration - 500; at += between(2000, 6000)) {
-          // Keep blinks from butting up against the mouth movement
-          if (mouthAt !== undefined && at > mouthAt - 500 && at < mouthAt + mouthLasts) continue;
-          cues.push({ at, run: Math.random() < 0.2 ? doubleBlink : blink });
-        }
+        },
+      ];
+      for (let at = between(800, 1800); at < duration - 500; at += between(2000, 6000)) {
+        // Keep blinks from butting up against the mouth movement
+        if (at > mouthAt - 500 && at < mouthAt + mouthLasts) continue;
+        cues.push({ at, run: Math.random() < 0.2 ? doubleBlink : blink });
       }
       cues.sort((a, b) => a.at - b.at);
 
@@ -266,7 +191,7 @@ export default function ProfilePicture(): React.ReactElement {
         await whenActive();
 
         // After a pause (off screen, background tab) push the rest of the
-        // dwell back instead of replaying the missed cues in a burst
+        // round back instead of replaying the missed cues in a burst
         const late = performance.now() - (start + cue.at);
         if (late > 1000) start += late;
 
@@ -277,16 +202,19 @@ export default function ProfilePicture(): React.ReactElement {
 
     const run = async (): Promise<void> => {
       for (;;) {
-        await dwell();
-        await slideTo(LOOKS[look].next);
+        await round();
+        if (skipRequested) {
+          // Clicked: she opens her mouth, then a new round starts
+          skipRequested = false;
+          await moveMouth();
+        }
       }
     };
 
-    // Click, tap, Enter or Space jumps straight to the next look - except
-    // while the daisy is playing, which a click must never cut short. Then it
-    // does nothing, or, if the daisy is waiting in front of her, makes her blow.
+    // Click, tap, Enter or Space makes her open her mouth - except while the
+    // daisy is playing, which a click must never cut short. Then it does
+    // nothing, or, if the daisy is waiting in front of her, makes her blow.
     const skip = (): void => {
-      if (sliding) return;
       if (daisy) {
         if (daisyWaiting) {
           blowNow = true;
@@ -308,7 +236,6 @@ export default function ProfilePicture(): React.ReactElement {
     container.addEventListener('click', skip);
     container.addEventListener('keydown', onKeyDown);
 
-    // Cancelling a slide in cleanup rejects its `finished` promise
     run().catch(() => {});
 
     return () => {
@@ -317,9 +244,7 @@ export default function ProfilePicture(): React.ReactElement {
       document.removeEventListener('visibilitychange', onActivityChange);
       container.removeEventListener('click', skip);
       container.removeEventListener('keydown', onKeyDown);
-      slide?.cancel();
       daisy?.remove();
-      imgs.forEach((img) => { img.style.border = ''; });
       show(normalSrc);
     };
   }, [isLoaded]);
@@ -329,7 +254,7 @@ export default function ProfilePicture(): React.ReactElement {
       className="hero-image relative cursor-pointer"
       role="button"
       tabIndex={0}
-      aria-label="Change douvy's look"
+      aria-label="douvy profile picture"
       style={{
         backgroundImage: "url('/img/milady-bg.jpg')",
         backgroundSize: "cover",
@@ -345,11 +270,7 @@ export default function ProfilePicture(): React.ReactElement {
         ref={pfpRef}
         id="pfp"
         className="relative w-[180px] h-[180px] float-right sm:w-[120px] sm:h-[120px] md:w-[180px] md:h-[180px]"
-        style={{
-          outline: "none",
-          border: "none",
-          transform: "translateY(0)" // Ensure starting position is correct
-        }}
+        style={{ outline: "none", border: "none" }}
       >
         {/* Every frame stays mounted and stacked. The animation flips opacity
             on the DOM nodes directly, so the opacity rendered here is only the

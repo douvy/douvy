@@ -4,7 +4,7 @@ Three pieces, all client-side, that work together on the home page.
 
 | Piece | File | What it does |
 |---|---|---|
-| Profile picture | `src/components/ProfilePicture.tsx` | Blinks, cycles normal <-> sunglasses, reacts to taps |
+| Profile picture | `src/components/ProfilePicture.tsx` | Blinks, opens its mouth, blows the daisy, reacts to taps |
 | Footer strip | `src/components/FooterGrass.tsx` (React) + `src/components/footerPlants.ts` (drawing) | Band of illustrated plants pinned to the bottom of the window |
 | Daisy | `src/components/blowDaisy.ts` | A daisy from the strip floats up to the profile picture and gets blown apart |
 | Header character | `src/components/HeaderCharacter.tsx`, `src/components/headerButterfly.ts` + `.header-char` in `globals.css` | Head and hands peeking over the header border; ducks when the page scrolls |
@@ -16,12 +16,12 @@ Three pieces, all client-side, that work together on the home page.
 - The rendered `opacity` in JSX is only the initial state and must stay
   constant, or React will overwrite the animation on re-render.
 - The whole thing is one sequential `async` script inside a single effect
-  (`run` -> `dwell` -> `slideTo`). Cues run one at a time, so there are no
+  (`run` -> `round`). Cues run one at a time, so there are no
   overlapping timers. Don't add independent `setInterval`s.
 - It pauses when the picture is off screen or the tab is hidden.
 - A click/tap sets `skipRequested`, which makes every `sleep()` return
-  immediately and jumps to the next look.
-- Timings live in constants at the top of the file (`LOOKS`, `SLIDE_*`,
+  immediately; she opens her mouth and a new round starts.
+- Timings live in constants at the top of the file (`ROUND_MS`,
   `DAISY_*`).
 
 ## Footer strip
