@@ -274,3 +274,146 @@
         animation: none;
     }
 }
+
+/* Header character: peeks over the header's bottom border. Drawn in a
+   34x34 box with the border at y=30; --u is the size of one drawing unit.
+   HeaderCharacter writes --peek-y, --gaze-x and --gaze-y. */
+.header-char {
+    --u: 1.25px;
+    position: absolute;
+    left: calc(-2 * var(--u));
+    /* 16px is the header row's pb-4, which puts y=30 on the border */
+    bottom: calc(-16px - 4 * var(--u));
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s;
+}
+
+@media (min-width: 640px) {
+    .header-char {
+        --u: 1.4px;
+    }
+}
+
+.header-char.is-in {
+    opacity: 1;
+    visibility: visible;
+}
+
+.header-char svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Colours follow the header's own 0.3s theme fade */
+.header-char path,
+.header-char circle,
+.header-char rect {
+    transition: stroke 0.3s ease-in-out, fill 0.3s ease-in-out;
+}
+
+.header-char .hc-shape { fill: var(--paper); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.header-char .hc-ink { fill: none; stroke: var(--ink); stroke-linecap: round; }
+.header-char .hc-paper { fill: none; stroke: var(--paper); stroke-linecap: round; }
+.header-char .hc-dot { fill: var(--ink); }
+.header-char .hc-thin { fill: none; stroke: var(--ink); stroke-width: 0.7; stroke-linecap: round; }
+
+/* Up and down behind the line */
+.header-char .hc-head {
+    transform: translateY(calc(var(--peek-y, 14) * 1px));
+}
+
+.header-char .hc-gaze {
+    transform: translate(calc(var(--gaze-x, 0) * 1px), calc(var(--gaze-y, 0) * 1px));
+}
+
+/* Click trick. is-trick: the head is out from behind the line and rolling
+   (HeaderCharacter animates the svg), so it isn't clipped and has let go.
+   is-away: it has dropped back behind the line at the far end. */
+.header-char svg {
+    /* Centre of the head when it is standing on the line */
+    transform-origin: 50% 61%;
+}
+
+.header-char.is-trick .hc-clip {
+    clip-path: none;
+}
+
+.header-char.is-trick .hc-hands,
+.header-char.is-away .hc-hands {
+    opacity: 0;
+}
+
+/* The footer butterfly while it visits the header character: a copy in a
+   fixed layer, moved by headerButterfly.ts */
+.header-butterfly {
+    position: fixed;
+    left: 0;
+    top: 0;
+    /* Above the header (z-50) */
+    z-index: 60;
+    pointer-events: none;
+}
+
+.header-butterfly.is-settled .butterfly-wing {
+    animation: butterfly-twitch 5s ease-in-out infinite;
+}
+
+/* Where the whole figure is: HeaderCharacter moves it with --at-x/--at-y
+   when it jumps down to the footer. (The roll to the theme button animates
+   this element's transform directly instead.) */
+.header-char svg {
+    transform: translate(var(--at-x, 0px), var(--at-y, 0px));
+}
+
+/* Leans and squashes about its seat */
+.header-char .hc-figure {
+    transform-origin: 17px 38px;
+    transform: rotate(calc(var(--lean, 0) * 1deg)) scale(var(--squash-x, 1), var(--squash-y, 1));
+}
+
+/* is-sprawled: the body it has when it jumps down to sit on an arch. Tucked
+   up under the head and invisible the rest of the time. */
+.header-char .hc-body {
+    opacity: 0;
+    transform-origin: 17px 30px;
+    transform: scale(0.2);
+    transition: opacity 0.1s linear, transform 0.32s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.header-char.is-sprawled .hc-body {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Each limb hangs straight down as drawn and is turned about its joint */
+.header-char .hc-arm-a { transform: rotate(calc(var(--arm-a, 0) * 1deg)); }
+.header-char .hc-arm-b { transform: rotate(calc(var(--arm-b, 0) * 1deg)); }
+.header-char .hc-thigh-a { transform: rotate(calc(var(--thigh-a, 0) * 1deg)); }
+.header-char .hc-thigh-b { transform: rotate(calc(var(--thigh-b, 0) * 1deg)); }
+.header-char .hc-shin-a { transform: rotate(calc(var(--shin-a, 0) * 1deg)); }
+.header-char .hc-shin-b { transform: rotate(calc(var(--shin-b, 0) * 1deg)); }
+
+@keyframes hc-blink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+}
+
+.header-char .hc-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.header-char.is-in .hc-eyes {
+    animation: hc-blink 3.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header-char.is-in .hc-eyes {
+        animation: none;
+    }
+}

@@ -214,6 +214,7 @@ export default function FooterGrass(): React.ReactElement {
                 key={plant.x}
                 className={plant.still ? undefined : "sway"}
                 data-daisy={plant.daisy ? JSON.stringify(plant.daisy) : undefined}
+                data-arch={plant.arch ? `${n(plant.arch.x)},${n(plant.arch.y)}` : undefined}
                 style={
                   plant.still
                     ? undefined

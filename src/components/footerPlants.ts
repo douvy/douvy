@@ -26,6 +26,11 @@ export interface Plant {
    * blowDaisy.ts). `headFrom` is the index of the first shape of the head.
    */
   daisy?: DaisyShape & { headFrom: number };
+  /**
+   * Set on arches: the top of the rim, so the header character can sit on
+   * one (see HeaderCharacter.tsx).
+   */
+  arch?: { x: number; y: number };
   duration: number;
   delay: number;
 }
@@ -673,7 +678,15 @@ export function buildPlants(
 
       plant.inked([band(arc, rim)], pick(["pale", "mid", "pale", "olive"] as const), 2.2);
       plant.lines([arc.map(([ax, ay]): Point => [ax, ay + rim * 0.14])], 1.1);
-      result.push({ x, shapes: plant.shapes, still: true, duration: 0, delay: 0 });
+      result.push({
+        x,
+        shapes: plant.shapes,
+        still: true,
+        duration: 0,
+        delay: 0,
+        // The arc tops out `rise` above its base; the rim straddles it
+        arch: { x: x + span / 2, y: baseY - rise - rim / 2 },
+      });
       x += span * between(0.42, 0.74);
     }
     return result;
