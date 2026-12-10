@@ -182,9 +182,9 @@ export default function Home(): React.ReactElement {
                 className={`pt-2 mt-4 md:mt-10 leading-8 text-[15px] sm:text-[17px] italic ${theme === "dark" ? "text-muted" : "text-[#4c5461]"}`}
               >
                 Design engineer, 8+ years in crypto. I prototype and ship
-                interfaces directly in the browser, concept through
-                production. We can build protocols that work better than
-                financial institutions.
+                interfaces directly in the browser, idea to production.
+                Obsessive researcher. Pattern matcher. We can build protocols
+                that work better than financial institutions.
               </p>
               <p
                 className={`mt-8 leading-8 text-[15px] sm:text-[17px] italic mb-8 sm:mb-0 ${theme === "dark" ? "text-muted" : "text-[#4c5461]"}`}
