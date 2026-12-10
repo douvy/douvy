@@ -16,7 +16,7 @@ export default function Document(): React.ReactElement {
         <meta charSet="utf-8" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta
-          content="Design engineer, 8+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
+          content="Design engineer, 9+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
           name="description"
         />
 
@@ -27,7 +27,7 @@ export default function Document(): React.ReactElement {
         <meta property="og:title" content="douvy · website" />
         <meta
           property="og:description"
-          content="Design engineer, 8+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
+          content="Design engineer, 9+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
         />
         <meta property="og:image" content="https://www.douvy.com/img/og.jpg" />
         <meta property="og:image:width" content="1200" />
