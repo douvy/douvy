@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
     url: "https://blobflow.com/",
     categories: ["Tools", "DeFi"],
     description: [
-      "Real-time Ethereum blob analytics. Shows which chains are sending the most data to Ethereum, what they're paying for it, and where the price is headed.",
+      "Live tracker for blobs, the space other chains pay for to post their data on Ethereum. Shows who is sending the most, what they're paying, and where the price is headed.",
     ],
     images: [{ src: "/img/blobflow.jpg", alt: "BlobFlow" }],
     flushTop: true,
@@ -34,7 +34,7 @@ export const PROJECTS: Project[] = [
     url: "https://arriba.com/",
     categories: ["DeFi"],
     description: [
-      "Designed and built the interface for a crypto trading platform. Trade spot or with leverage, or put money in automated funds paying 5.25% APY. Deposit and withdraw in crypto or fiat, and watch the orderbook update live.",
+      "Designed and built the interface for a crypto trading platform. Trade spot or with leverage, or put money in automated funds paying 5.25% APY. Deposit and withdraw in crypto or fiat.",
     ],
     images: [
       { src: "/img/arriba.jpg", alt: "Arriba" },
@@ -90,7 +90,7 @@ export const PROJECTS: Project[] = [
     url: "https://btctooling.com/",
     categories: ["Tools"],
     description: [
-      "Bitcoin dashboard: live price, orderbook, market summary, halving countdown, Twitter/X sentiment. Pulls from Coinbase, Bitfinex, and Binance over WebSockets, so nothing needs a refresh.",
+      "Bitcoin dashboard: live price, orderbook, market summary, halving countdown, Twitter/X sentiment. Pulls from Coinbase, Bitfinex, and Binance over WebSockets.",
     ],
     images: [
       { src: "/img/btc-tooling.jpg", alt: "Bitcoin Dashboard" },
@@ -138,7 +138,7 @@ export const PROJECTS: Project[] = [
     name: "Zaar Flip",
     categories: ["DeFi"],
     description: [
-      "Provably fair onchain coin flip. Pick how many coins to flip and how many need to hit, and that sets your odds. Turbo mode keeps flipping for you, or you can stake as the house and take the other side.",
+      "Onchain coin flip, provably fair. Pick how many coins to flip and how many need to hit, and that sets your odds. Turbo mode keeps flipping for you, or you can stake as the house and take the other side.",
     ],
     images: [
       { src: "/img/zaar-flip.jpg", alt: "Zaar Flip" },
