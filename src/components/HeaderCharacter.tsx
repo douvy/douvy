@@ -754,19 +754,21 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
                 <g className="hc-eyes">
                   {/* Three tones: an outlined eye, a half-tone iris, a
                       solid pupil, and a heavier upper lid. The right eye
-                      is larger - it is the nearer one. */}
-                  <path d="M9.3 26.2C9.8 24.6 12.3 24.4 13.1 25.7C13.4 27.4 12.5 27.9 11.2 27.9C10 27.9 9.1 27.3 9.3 26.2Z" className="hc-eye" />
-                  <circle cx="11.3" cy="26.3" r="1.41" className="hc-iris" />
-                  <circle cx="11.3" cy="26.3" r="0.73" className="hc-dot" />
-                  <path d="M9.1 26.3C9.7 24.6 12.4 24.3 13.3 25.8" className="hc-ink" strokeWidth="1" />
-                  <path d="M22.1 27.1C21.5 25.5 18.7 25.4 17.7 26.6C17.4 28.6 18.4 29.4 19.8 29.4C21.2 29.4 22.3 28.6 22.1 27.1Z" className="hc-eye" />
-                  <circle cx="19.9" cy="27.5" r="1.64" className="hc-iris" />
-                  <circle cx="19.9" cy="27.5" r="0.88" className="hc-dot" />
-                  <path d="M22.3 27.3C21.6 25.4 18.7 25.2 17.5 26.7" className="hc-ink" strokeWidth="1" />
+                      is larger - it is the nearer one. The drawing has it
+                      lower too; here the two are levelled, which reads
+                      better at this size. */}
+                  <path d="M9.3 26.7C9.8 25.1 12.3 24.9 13.1 26.2C13.4 27.9 12.5 28.4 11.2 28.4C10 28.4 9.1 27.8 9.3 26.7Z" className="hc-eye" />
+                  <circle cx="11.3" cy="26.8" r="1.41" className="hc-iris" />
+                  <circle cx="11.3" cy="26.8" r="0.73" className="hc-dot" />
+                  <path d="M9.1 26.8C9.7 25.1 12.4 24.8 13.3 26.3" className="hc-ink" strokeWidth="1" />
+                  <path d="M22.1 26.5C21.5 24.9 18.7 24.8 17.7 26C17.4 28 18.4 28.8 19.8 28.8C21.2 28.8 22.3 28 22.1 26.5Z" className="hc-eye" />
+                  <circle cx="19.9" cy="26.9" r="1.64" className="hc-iris" />
+                  <circle cx="19.9" cy="26.9" r="0.88" className="hc-dot" />
+                  <path d="M22.3 26.6C21.6 24.8 18.7 24.6 17.5 26.1" className="hc-ink" strokeWidth="1" />
                 </g>
                 {/* One brow slanting in, one flat - the deadpan look */}
                 <path d="M9.2 22.5L13.4 23.6" className="hc-thin" />
-                <path d="M17.7 24.2L22.9 24.3" className="hc-thin" />
+                <path d="M17.7 23.9L22.9 24" className="hc-thin" />
               </g>
               <path d={HAIR} className="hc-shape" />
             </g>
