@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "gripto",
-    name: "gripto",
+    name: "Gripto",
     url: "https://gripto.io/",
     categories: ["Tools"],
     description: [
