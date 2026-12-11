@@ -42,6 +42,23 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "gripto",
+    name: "gripto",
+    url: "https://gripto.io/",
+    categories: ["Tools"],
+    description: [
+      "Crypto prices with zero bloat.",
+    ],
+    images: [
+      {
+        src: "/img/gripto.mp4",
+        alt: "gripto",
+        width: 1484,
+        height: 766,
+      },
+    ],
+  },
+  {
     id: "how-agents-think",
     name: "How Agents Think",
     url: "https://howagentsthink.com/",
