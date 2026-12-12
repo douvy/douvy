@@ -113,6 +113,19 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "shishi",
+    name: "Shishi",
+    url: "https://shishi520.io/",
+    categories: ["NFT"],
+    description: [
+      "Fully hand-crafted site for a neochibi NFT collection inspired by net art and Y2K fashion. Built a dress-up tool where you swap outfits on your doll and save it as an image.",
+    ],
+    images: [
+      { src: "/img/shishi.jpg", alt: "shishi" },
+      { src: "/img/shishi-1.jpg", alt: "shishi" },
+    ],
+  },
+  {
     id: "btctooling",
     name: "BTC Tooling",
     url: "https://btctooling.com/",
@@ -136,19 +149,6 @@ export const PROJECTS: Project[] = [
     images: [
       { src: "/img/remilia-stats.jpg", alt: "RemiliaNET" },
       { src: "/img/remilia-stats-1.jpg", alt: "RemiliaNET" },
-    ],
-  },
-  {
-    id: "shishi",
-    name: "Shishi",
-    url: "https://shishi520.io/",
-    categories: ["NFT"],
-    description: [
-      "Fully hand-crafted site for a neochibi NFT collection inspired by net art and Y2K fashion. Built a dress-up tool where you swap outfits on your doll and save it as an image.",
-    ],
-    images: [
-      { src: "/img/shishi.jpg", alt: "shishi" },
-      { src: "/img/shishi-1.jpg", alt: "shishi" },
     ],
   },
   {
