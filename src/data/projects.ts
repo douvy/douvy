@@ -158,7 +158,7 @@ export const PROJECTS: Project[] = [
       "An autonomous AI agent that makes NFL and NBA player prop picks. It weighs projections, injuries, news, and DraftKings odds before deciding whether a bet is worth taking. Bet sizes shrink during losing streaks.",
       "49-30. 62% win rate. +16% ROI.",
     ],
-    images: [{ src: "/img/propix.jpg", alt: "Propix Agent" }],
+    images: [{ src: "/img/propix.mp4", alt: "Propix Agent", width: 1484, height: 766 }],
   },
   {
     id: "zaarflip",
