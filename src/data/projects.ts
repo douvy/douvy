@@ -168,8 +168,7 @@ export const PROJECTS: Project[] = [
       "Onchain coin flip, provably fair. Choose how many coins to flip and how many need to land your way. Let Turbo mode keep flipping for you, or play as the house and take the other side of each bet.",
     ],
     images: [
-      { src: "/img/zaar-flip.jpg", alt: "Zaar Flip" },
-      { src: "/img/zaar-flip-1.jpg", alt: "Zaar Flip" },
+      { src: "/img/zaar-flip.mp4", alt: "Zaar Flip", width: 1484, height: 766 },
     ],
   },
 ];
