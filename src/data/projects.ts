@@ -121,8 +121,8 @@ export const PROJECTS: Project[] = [
       "Bitcoin dashboard: live price, orderbook, market summary, halving countdown, Twitter/X sentiment. Pulls from Coinbase, Bitfinex, and Binance over WebSockets.",
     ],
     images: [
-      { src: "/img/btc-tooling.jpg", alt: "Bitcoin Dashboard" },
-      { src: "/img/btc-tooling-1.jpg", alt: "Bitcoin Dashboard" },
+      { src: "/img/btc-dashboard.jpg", alt: "Bitcoin Dashboard" },
+      { src: "/img/btc-dashboard-1.jpg", alt: "Bitcoin Dashboard" },
     ],
   },
   {
