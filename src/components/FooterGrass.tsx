@@ -50,7 +50,9 @@ const SIDE_BOOST = 1.7;
 // ...easing up to that over this many px out from the column's edge
 const SIDE_RAMP = 120;
 const MIN_HEIGHT = 150;
-const MAX_HEIGHT = 300;
+// On a wide window the strip stops short of the first project's title and
+// text: taller, it covered them until the first scroll
+const MAX_HEIGHT = 160;
 // Used when the hero leaves no room at all (most phones), where the strip
 // only appears at the end of the page
 const DEFAULT_HEIGHT = 250;
@@ -64,6 +66,9 @@ const NARROW = {
   // Lower arches need less of the strip kept below the window to hide their feet
   belowWindowAtTop: 30,
   minHeight: 110,
+  // The bottom third of a phone's screen: under the buttons there, not over
+  // the projects
+  maxHeight: 300,
   defaultHeight: 360,
 };
 
@@ -141,7 +146,7 @@ export default function FooterGrass(): React.ReactElement {
         ? narrow
           ? NARROW.defaultHeight
           : DEFAULT_HEIGHT
-        : Math.min(MAX_HEIGHT, Math.max(phone ? PHONE.minHeight : narrow ? NARROW.minHeight : MIN_HEIGHT, initialRoom + below));
+        : Math.min(narrow ? NARROW.maxHeight : MAX_HEIGHT, Math.max(phone ? PHONE.minHeight : narrow ? NARROW.minHeight : MIN_HEIGHT, initialRoom + below));
 
     const column = document.querySelector(".hero > div > div")?.getBoundingClientRect();
     const columnLeft = column ? column.left : 0;
