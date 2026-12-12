@@ -47,7 +47,7 @@ export const PROJECTS: Project[] = [
     url: "https://gripto.io/",
     categories: ["Tools"],
     description: [
-      "Crypto prices with zero bloat.",
+      "Crypto Prices. Zero bloat.",
     ],
     images: [
       {
