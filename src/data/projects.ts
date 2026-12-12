@@ -92,8 +92,12 @@ export const PROJECTS: Project[] = [
       "First L2 bridgeable NFT on Arbitrum.",
     ],
     images: [
-      { src: "/img/automatons.jpg", alt: "automatons" },
-      { src: "/img/drips.jpg", alt: "drips" },
+      {
+        src: "/img/dgenesis.mp4",
+        alt: "dGen Automatons",
+        width: 1484,
+        height: 766,
+      },
     ],
   },
   {
