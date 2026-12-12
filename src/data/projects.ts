@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
     url: "https://blobflow.com/",
     categories: ["Tools", "DeFi"],
     description: [
-      "Live tracker for blobs, the space other chains pay for to post their data on Ethereum. Shows who is sending the most, what they're paying, and where the price is headed.",
+      "Layer 2 chains pay to post their data on Ethereum in something called blobs. Track who's buying up all that space and how much they're paying in real time.",
     ],
     images: [
       {
@@ -54,7 +54,7 @@ export const PROJECTS: Project[] = [
     url: "https://gripto.io/",
     categories: ["Tools"],
     description: [
-      "Crypto Prices. Zero bloat.",
+      "Crypto prices. Zero bloat.",
     ],
     images: [
       {
@@ -71,7 +71,7 @@ export const PROJECTS: Project[] = [
     url: "https://howagentsthink.com/",
     categories: ["AI"],
     description: [
-      "Built this so you can actually see how an AI agent works. Watch it step through a task, then see what it does when the plan fails or it runs out of memory.",
+      "Watch an AI agent work through a task step by step. See what happens when its plan falls apart or it runs out of memory.",
     ],
     images: [
       {
@@ -118,7 +118,7 @@ export const PROJECTS: Project[] = [
     url: "https://btctooling.com/",
     categories: ["Tools"],
     description: [
-      "Bitcoin dashboard: live price, orderbook, market summary, halving countdown, Twitter/X sentiment. Pulls from Coinbase, Bitfinex, and Binance over WebSockets.",
+      "Track Bitcoin's price, see where buyers and sellers are lining up, and get a feel for market sentiment on X. Includes a live order book and a countdown to the next halving.",
     ],
     images: [
       { src: "/img/btc-dashboard.jpg", alt: "Bitcoin Dashboard" },
@@ -131,7 +131,7 @@ export const PROJECTS: Project[] = [
     url: "https://remiliastats.com/",
     categories: ["Tools"],
     description: [
-      "Leaderboard for a social identity platform, with a profile page for every user. Syncs the full user base in the background, around the API's rate limits. Search and rankings load from Redis.",
+      "Leaderboard for a social identity platform, with a profile page for every user. Search for anyone and see how they stack up against the rest of the network.",
     ],
     images: [
       { src: "/img/remilia-stats.jpg", alt: "RemiliaNET" },
@@ -156,7 +156,7 @@ export const PROJECTS: Project[] = [
     name: "Propix Agent",
     categories: ["AI"],
     description: [
-      "I wanted to build my own autonomous AI agent with data I understand well, so it makes NFL/NBA prop picks. Pulls projections, injuries, news, DraftKings lines. Claude synthesizes and only bets when it's confident. Kelly sizing that tightens during drawdowns.",
+      "An autonomous AI agent that makes NFL and NBA player prop picks. It weighs projections, injuries, news, and DraftKings odds before deciding whether a bet is worth taking. Bet sizes shrink during losing streaks.",
       "49-30. 62% win rate. +16% ROI.",
     ],
     images: [{ src: "/img/propix.jpg", alt: "Propix Agent" }],
@@ -166,7 +166,7 @@ export const PROJECTS: Project[] = [
     name: "Zaar Flip",
     categories: ["DeFi"],
     description: [
-      "Onchain coin flip, provably fair. Pick how many coins to flip and how many need to hit, and that sets your odds. Turbo mode keeps flipping for you, or you can stake as the house and take the other side.",
+      "Onchain coin flip, provably fair. Choose how many coins to flip and how many need to land your way. Let Turbo mode keep flipping for you, or play as the house and take the other side of each bet.",
     ],
     images: [
       { src: "/img/zaar-flip.jpg", alt: "Zaar Flip" },
