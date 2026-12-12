@@ -77,8 +77,8 @@ export const PROJECTS: Project[] = [
       {
         src: "/img/how-agents-think.mp4",
         alt: "How Agents Think",
-        width: 848,
-        height: 464,
+        width: 1484,
+        height: 766,
       },
     ],
   },
