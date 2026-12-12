@@ -134,8 +134,8 @@ export const PROJECTS: Project[] = [
       "Leaderboard for a social identity platform, with a profile page for every user. Syncs the full user base in the background, around the API's rate limits. Search and rankings load from Redis.",
     ],
     images: [
-      { src: "/img/remilianet-1.jpg", alt: "RemiliaNET" },
-      { src: "/img/remilianet-2.jpg", alt: "RemiliaNET" },
+      { src: "/img/remilia-stats.jpg", alt: "RemiliaNET" },
+      { src: "/img/remilia-stats-1.jpg", alt: "RemiliaNET" },
     ],
   },
   {
