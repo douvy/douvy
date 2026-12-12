@@ -121,8 +121,7 @@ export const PROJECTS: Project[] = [
       "Fully hand-crafted site for a neochibi NFT collection inspired by net art and Y2K fashion. Built a dress-up tool where you swap outfits on your doll and save it as an image.",
     ],
     images: [
-      { src: "/img/shishi.jpg", alt: "shishi" },
-      { src: "/img/shishi-1.jpg", alt: "shishi" },
+      { src: "/img/shishi.mp4", alt: "Shishi builder", width: 1484, height: 766 },
     ],
   },
   {
