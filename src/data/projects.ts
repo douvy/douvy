@@ -25,7 +25,14 @@ export const PROJECTS: Project[] = [
     description: [
       "Live tracker for blobs, the space other chains pay for to post their data on Ethereum. Shows who is sending the most, what they're paying, and where the price is headed.",
     ],
-    images: [{ src: "/img/blobflow.jpg", alt: "BlobFlow" }],
+    images: [
+      {
+        src: "/img/blobflow.mp4",
+        alt: "BlobFlow",
+        width: 1484,
+        height: 766,
+      },
+    ],
     flushTop: true,
   },
   {
