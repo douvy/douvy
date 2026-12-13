@@ -16,7 +16,7 @@ export default function Document(): React.ReactElement {
         <meta charSet="utf-8" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta
-          content="Design engineer, 9+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
+          content="Design engineer, pattern matcher. 9+ years in crypto. I build with agents daily."
           name="description"
         />
 
@@ -24,12 +24,12 @@ export default function Document(): React.ReactElement {
             image; it reads the title, description and image from the og tags. */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.douvy.com/" />
-        <meta property="og:title" content="douvy · website" />
+        <meta property="og:title" content="douvy · design engineer" />
         <meta
           property="og:description"
-          content="Design engineer, 9+ years in crypto. I prototype and ship interfaces directly in the browser, idea to production."
+          content="Design engineer, pattern matcher. 9+ years in crypto. I build with agents daily."
         />
-        <meta property="og:image" content="https://www.douvy.com/img/og.jpg" />
+        <meta property="og:image" content="https://www.douvy.com/img/og.jpg?v=2" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
