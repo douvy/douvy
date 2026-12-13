@@ -41,7 +41,7 @@ export const PROJECTS: Project[] = [
     url: "https://arriba.com/",
     categories: ["DeFi"],
     description: [
-      "Designed and built the interface for a crypto trading platform. Trade spot or with leverage, or put money in automated funds paying 5.25% APY. Deposit and withdraw in crypto or fiat.",
+      "Designed and built the interface for a crypto trading platform. Trade spot or with leverage, earn 5.25% APY through automated funds, and move money in and out using crypto or fiat.",
     ],
     images: [
       { src: "/img/arriba.jpg", alt: "Arriba" },
@@ -105,7 +105,7 @@ export const PROJECTS: Project[] = [
     name: "Cantoscan",
     categories: ["Tools"],
     description: [
-      "Won the grand prize at the Canto Hackathon. Built in two weeks. Block explorer that lets you look up any transaction, address, or contract in real time.",
+      "Built a block explorer in two weeks and won the grand prize at the Canto Hackathon. Look up any transaction, address, or smart contract in real time.",
     ],
     images: [
       { src: "/img/cantoscan.jpg", alt: "cantoscan" },
@@ -130,7 +130,7 @@ export const PROJECTS: Project[] = [
     url: "https://btctooling.com/",
     categories: ["Tools"],
     description: [
-      "Track Bitcoin's price, see where buyers and sellers are lining up, and get a feel for market sentiment on X. Includes a live order book and a countdown to the next halving.",
+      "Bitcoin dashboard with live prices, an order book, market analysis, sentiment on X, and a countdown to the next halving. Pulls data from Coinbase, Binance, and Bitfinex over WebSockets.",
     ],
     images: [
       { src: "/img/btc-dashboard.jpg", alt: "Bitcoin Dashboard" },
@@ -143,7 +143,7 @@ export const PROJECTS: Project[] = [
     url: "https://remiliastats.com/",
     categories: ["Tools"],
     description: [
-      "Leaderboard for a social identity platform, with a profile page for every user. Search for anyone and see how they stack up against the rest of the network.",
+      "A leaderboard and individual profiles for every user on RemiliaNET. Syncs the entire network in the background, with Redis powering search and rankings.",
     ],
     images: [
       { src: "/img/remilia-stats.jpg", alt: "RemiliaNET" },
@@ -155,8 +155,8 @@ export const PROJECTS: Project[] = [
     name: "Propix Agent",
     categories: ["AI"],
     description: [
-      "An autonomous AI agent that makes NFL and NBA player prop picks. It weighs projections, injuries, news, and DraftKings odds before deciding whether a bet is worth taking. Bet sizes shrink during losing streaks.",
-      "49-30. 62% win rate. +16% ROI.",
+      "An autonomous AI agent that picks NFL and NBA player props. It weighs projections, injuries, news, and DraftKings odds before deciding whether to place a bet and how much to wager.",
+      "49–30. 62% win rate. +16% ROI.",
     ],
     images: [{ src: "/img/propix.mp4", alt: "Propix Agent", width: 1484, height: 766 }],
   },
@@ -165,7 +165,7 @@ export const PROJECTS: Project[] = [
     name: "Zaar Flip",
     categories: ["DeFi"],
     description: [
-      "Onchain coin flip, provably fair. Choose how many coins to flip and how many need to land your way. Let Turbo mode keep flipping for you, or play as the house and take the other side of each bet.",
+      "A provably fair onchain coin flip. Choose how many coins to flip and how many need to land your way. You can even play as the house and take the other side of each bet.",
     ],
     images: [
       { src: "/img/zaar-flip.mp4", alt: "Zaar Flip", width: 1484, height: 766 },
