@@ -45,10 +45,11 @@ type Phase = "intro" | "hidden" | "end";
 // Its full height is therefore the room under the buttons plus that part.
 const BELOW_WINDOW_AT_TOP = 62;
 // In the page margins, beside the text column, there is nothing for the
-// plants to cover, so there they grow this much taller
-const SIDE_BOOST = 1.7;
+// plants to cover, so there they grow this much taller: the planting is a
+// shallow valley with the page's content in it
+const SIDE_BOOST = 1.92;
 // ...easing up to that over this many px out from the column's edge
-const SIDE_RAMP = 120;
+const SIDE_RAMP = 180;
 const MIN_HEIGHT = 150;
 // On a wide window the strip stops short of the first project's title and
 // text: taller, it covered them until the first scroll
@@ -72,22 +73,49 @@ const NARROW = {
   defaultHeight: 360,
 };
 
-// Phones (narrow and touch). Sized like any narrow window, to the room under
-// the hero's buttons, but the strip always shows there, however little room
-// there is, and sinks away as the page scrolls.
+// Phones, and any window as narrow as one (a desktop window dragged narrow
+// has the same single column and no margins). Sized to the room under the
+// hero's buttons; the strip always shows there, however little room there
+// is, and sinks away as the page scrolls.
 const PHONE = {
   // Shown when the buttons are below the fold, with nothing to stay clear of
   peekPastFold: 60,
-  // ...and at least this when they are on screen. Most of the planting is
-  // then to the right of the buttons, where it can stand taller.
+  // ...and at least this when they are on screen
   minPeek: 12,
   minHeight: 84,
   // Fully sunk after scrolling this fraction of the screen height
   sinkOver: 0.9,
-  // The butterfly's usual place is low on the left, which is under the
-  // buttons or below the screen here, so it sits to their right instead
-  butterflyLeft: "72vw",
-};
+  // At the top of the page the planting is wholly below the window. What
+  // shows is planted for the purpose, in the two bottom corners: a small
+  // cluster of flowers on the right and a little foliage on the left.
+  // `fromEdge` is px in from that side of the window; `shows` is how far
+  // the plant's top stands above the bottom of the window, as a fraction of
+  // the window's height (for a daisy, the top of its head).
+  // The first daisy has its head wholly on screen, which makes it the one
+  // the profile picture blows (see blowDaisy.ts).
+  right: [
+    { kind: "daisy", fromEdge: 40, shows: 0.095 },
+    { kind: "daisy", fromEdge: 92, shows: 0.058 },
+    { kind: "daisy", fromEdge: 4, shows: 0.072 },
+    { kind: "leaf", fromEdge: 64, shows: 0.066 },
+    { kind: "leaf", fromEdge: 20, shows: 0.084 },
+    { kind: "leaf", fromEdge: 118, shows: 0.03 },
+  ],
+  left: [
+    { kind: "leaf", fromEdge: 12, shows: 0.036 },
+    { kind: "leaf", fromEdge: 42, shows: 0.024 },
+    { kind: "leaf", fromEdge: 74, shows: 0.012 },
+  ],
+  // A daisy's head stands about this far above the top of its stem
+  daisyHead: 22,
+  // How far below the window the tops of the rest are
+  clearBy: 12,
+  // The butterfly's usual place is low on the left, which is below the
+  // screen here and under the project titles, so it sits among the flowers
+  // on the right instead: this far in from the edge and above the bottom
+  butterflyLeft: "calc(100vw - 96px)",
+  butterflyUp: 18,
+} as const;
 
 /** Room for the strip on a phone, from the measured room under the buttons. */
 function phoneRoom(measured: number): number {
@@ -97,6 +125,26 @@ function phoneRoom(measured: number): number {
 
 // Less room than this would show only a sliver of leaf tips, so show nothing
 const MIN_ROOM = 28;
+
+// At the top of the page the strip is a fringe along the bottom edge, not a
+// feature: however much room the hero leaves, only this much of the planting
+// under the text column shows - the heads of its tallest flowers. The taller
+// plants in the side margins stand above that by their extra height.
+const INTRO_PEEK = 36;
+// ...except under the project descriptions (the left half of the column on
+// a wide window), where the plants are this much shorter: their tops are
+// then just below the window at the top of the page, so none of the fringe
+// is ever over text. Eases back to full height over TEXT_RAMP px either side.
+const TEXT_DROP = INTRO_PEEK + 6;
+const TEXT_RAMP = 40;
+// Phones have no margins, so everything is over the page; a little more
+// shows there, as the flowers are drawn larger
+const PHONE_INTRO_PEEK = 60;
+// The butterfly's usual place, low by the arches, is below the window while
+// the strip is only a fringe. Until the strip is fully up it sits this far
+// above the bottom of the window instead: on a wide window that is among
+// the tall flowers of the left margin.
+const INTRO_BUTTERFLY_UP = 46; // (phones: PHONE.butterflyUp)
 
 /**
  * Space, in px, between the bottom of the hero and the bottom of the window
@@ -138,7 +186,7 @@ export default function FooterGrass(): React.ReactElement {
     // Screen width, not window width, so widening the window never runs out
     const width = Math.min(MAX_WIDTH, Math.max(window.innerWidth, window.screen.width) + 80);
     const narrow = window.innerWidth < NARROW_BELOW;
-    const phone = narrow && window.matchMedia("(pointer: coarse)").matches;
+    const phone = narrow;
     const initialRoom = phone ? phoneRoom(measureRoom()) : measureRoom();
     const below = narrow ? NARROW.belowWindowAtTop : BELOW_WINDOW_AT_TOP;
     const height =
@@ -152,22 +200,32 @@ export default function FooterGrass(): React.ReactElement {
     const columnLeft = column ? column.left : 0;
     const columnRight = column ? column.right : window.innerWidth;
 
-    // Narrow windows have no side margins, but the space to the right of the
-    // hero's buttons is empty up to the bio above them, so the plants there
-    // can stand that much taller
-    let besideButtonsFrom = Infinity;
-    let besideButtonsExtra = 0;
-    const buttonRow = document.querySelector(".intro > p:last-child");
-    const lastButton = buttonRow?.querySelector("a:last-of-type");
-    const bio = buttonRow?.previousElementSibling;
-    if (narrow && (phone || initialRoom >= MIN_ROOM) && buttonRow && lastButton && bio) {
-      besideButtonsFrom = lastButton.getBoundingClientRect().right + 16;
-      besideButtonsExtra = Math.max(0, buttonRow.getBoundingClientRect().bottom - bio.getBoundingClientRect().bottom - 4);
-    }
+    // Where the project descriptions are, if they are a column of their own
+    // beside the pictures (on a narrow window they are the full width, and
+    // the strip sinks as the page scrolls instead)
+    const text = document.querySelector("#portfolio .project-description")?.getBoundingClientRect();
+    const textColumn = text && column && text.width < column.width * 0.7 ? text : null;
+
+    // Phones: how much of the planting shows at the top of the page, and the
+    // plant heights that put everything but the right edge below the window
+    const phonePeek = Math.min(height - below, initialRoom, PHONE_INTRO_PEEK);
+    const phoneClear = height - phonePeek - PHONE.clearBy;
+    // ...and the plants that stand in the corners instead, each as tall as
+    // puts its top where PHONE asks for it
+    const overhangNow = (width - window.innerWidth) / 2;
+    const phoneExtras = [
+      ...PHONE.right.map((plant) => ({ ...plant, x: overhangNow + window.innerWidth - plant.fromEdge })),
+      ...PHONE.left.map((plant) => ({ ...plant, x: overhangNow + plant.fromEdge })),
+    ].map(({ kind, x, shows }) => ({
+      kind,
+      x,
+      height: height - phonePeek + shows * window.innerHeight - (kind === "daisy" ? PHONE.daisyHead : 0),
+    }));
+    const phoneTall = Math.max(...phoneExtras.map((plant) => plant.height));
 
     // The canvas is taller than the planting in the middle, to hold the
-    // taller plants at the sides or beside the buttons
-    const canvas = Math.round(Math.max(height * SIDE_BOOST, height + besideButtonsExtra));
+    // taller plants at the sides
+    const canvas = Math.round(Math.max(height * SIDE_BOOST, phone ? phoneTall + 60 : 0));
     // The drawing is wider than the window and centered on it
     const overhang = (width - window.innerWidth) / 2;
     const ramp = (t: number): number => {
@@ -176,10 +234,12 @@ export default function FooterGrass(): React.ReactElement {
     };
     const plantHeightAt = (x: number): number => {
       const windowX = x - overhang;
+      if (phone) return phoneClear;
       const outside = Math.max(columnLeft - windowX, windowX - columnRight, 0);
-      const inMargin = height * (1 + (SIDE_BOOST - 1) * ramp(outside / SIDE_RAMP));
-      const besideButtons = height + besideButtonsExtra * ramp((windowX - besideButtonsFrom) / 50);
-      return Math.max(inMargin, besideButtons);
+      const overText = textColumn
+        ? ramp(1 - Math.max(textColumn.left - windowX, windowX - textColumn.right, 0) / TEXT_RAMP)
+        : 0;
+      return height * (1 + (SIDE_BOOST - 1) * ramp(outside / SIDE_RAMP)) - TEXT_DROP * overText;
     };
     return {
       width,
@@ -187,17 +247,25 @@ export default function FooterGrass(): React.ReactElement {
       canvas,
       below,
       phone,
-      layers: buildPlants(width, canvas, plantHeightAt, narrow ? NARROW.options : {}),
+      layers: buildPlants(width, canvas, plantHeightAt, {
+        ...(narrow ? NARROW.options : {}),
+        ...(phone ? { extras: phoneExtras } : {}),
+        // Wide windows: in the side margins, which are what shows at the top
+        // of the page, the air holds only the stars, not the dust
+        ...(phone
+          ? {}
+          : { dustAt: (x: number) => x - overhang >= columnLeft && x - overhang <= columnRight }),
+      }),
     };
   }, []);
 
   // How much of the planting shows at the top of the page. The lowest part
   // always stays below the window there, even when there's room to spare.
   const peek = phone
-    ? Math.min(height - below, phoneRoom(room))
+    ? Math.min(height - below, phoneRoom(room), PHONE_INTRO_PEEK)
     : room < MIN_ROOM
       ? 0
-      : Math.min(height - below, room);
+      : Math.min(height - below, room, INTRO_PEEK);
   // Phones only: 0 at the top of the page, 1 once the strip has sunk away
   const [sunk, setSunk] = useState(0);
 
@@ -219,7 +287,7 @@ export default function FooterGrass(): React.ReactElement {
                 key={plant.x}
                 className={plant.still ? undefined : "sway"}
                 data-daisy={plant.daisy ? JSON.stringify(plant.daisy) : undefined}
-                data-arch={plant.arch ? `${n(plant.arch.x)},${n(plant.arch.y)}` : undefined}
+                data-arch={plant.arch ? `${n(plant.arch.x)},${n(plant.arch.y)},${n(plant.arch.span)},${n(plant.arch.rise)}` : undefined}
                 style={
                   plant.still
                     ? undefined
@@ -282,16 +350,13 @@ export default function FooterGrass(): React.ReactElement {
     "--planting": `${height}px`,
     // How far down the strip sits while peeking (see globals.css). The extra
     // canvas above the planting doesn't change this: it is bottom-anchored.
-    // Sinking has to clear the whole canvas, not just the part that peeks:
-    // the taller plants beside the buttons stand above it.
+    // Sinking has to clear the whole canvas, not just the part that peeks.
     "--peek-offset": `${height - peek + sunk * (canvas - height + peek + 12)}px`,
     ...PALETTES[theme],
   };
-  // Its usual place near the ground is below the screen on a phone until the
-  // strip is fully up
-  if (phone && phase !== "end") {
-    style["--butterfly-bottom"] = `${height - peek + 6}px`;
-    style["--butterfly-left"] = PHONE.butterflyLeft;
+  if (phase !== "end") {
+    style["--butterfly-bottom"] = `${height - peek + (phone ? PHONE.butterflyUp : INTRO_BUTTERFLY_UP)}px`;
+    if (phone) style["--butterfly-left"] = PHONE.butterflyLeft;
   }
 
   return (

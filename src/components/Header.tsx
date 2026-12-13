@@ -74,7 +74,7 @@ export default function Header({ isProfilePictureVisible }: HeaderProps): React.
                 <span className="text-[10px] sm:text-xs font-semibold italic">
                   {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
                 </span>
-                <span className={`flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded ml-1 my-0 border ${
+                <span className={`hotkey flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded ml-1 my-0 border ${
                   theme === 'dark'
                     ? 'bg-dark-element border-dark-element-border'
                     : 'bg-light-hotkey-bg border-light-element-border'

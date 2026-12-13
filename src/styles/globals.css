@@ -365,6 +365,122 @@
     animation: butterfly-twitch 5s ease-in-out infinite;
 }
 
+/* The key badges on the Light Mode, Twitter and GitHub buttons (L, X, G):
+   there are no keys to press on a touch-only device */
+@media (hover: none) and (pointer: coarse) {
+    .hotkey {
+        display: none;
+    }
+
+    /* The Twitter button has a fixed width that allows for its badge */
+    .hotkey-button {
+        width: auto;
+    }
+}
+
+/* The marker the header character throws down (marker.ts). At rest it is a
+   child of the footer strip; in the air or in the hand it is in .marker-air,
+   a fixed layer above the header. */
+.marker-air {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+}
+
+.marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: auto;
+    cursor: grab;
+    /* Only the marker itself stops a touch from scrolling the page */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Easier to pick up than a thin stick */
+.marker::before {
+    content: "";
+    position: absolute;
+    inset: -16px -8px;
+}
+
+.marker svg {
+    display: block;
+    overflow: visible;
+    transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* Pointed at: one end comes up off the ground */
+.marker.is-resting:hover svg {
+    transform: translateY(-3px) rotate(-7deg);
+}
+
+/* In the hand the marker is the cursor */
+.marker.is-held {
+    cursor: none;
+}
+
+/* What the marker colours in. A plant or hill its tip has touched has
+   data-coloured on its <g>. The colours are a second screen-print palette: a
+   bright green and a darker one for the blues, a light green for the tans,
+   and orange petals round a green centre for the daisies. On a plant
+   nothing is left cream: pale turns light green and cream turns orange.
+   Hills keep their cream. */
+.footer-grass {
+    --marker-orange: #f2671f;
+    --marker-green: #35a83c;
+    --marker-deep: #1f7d31;
+    --marker-light: #7fcf52;
+}
+
+.footer-grass .sway path,
+.footer-grass g[data-arch] path {
+    transition: fill 0.35s ease-out 0.08s;
+}
+
+/* Petals first, then the rest of the plant */
+.footer-grass .sway [data-head] {
+    transition-delay: 0s;
+}
+
+.footer-grass g[data-coloured] {
+    --deep: var(--marker-deep);
+    --mid: var(--marker-green);
+    --bright: var(--marker-green);
+    --coral: var(--marker-green);
+    --olive: var(--marker-light);
+    --gold: var(--marker-light);
+}
+
+/* Plants only: the hills are g[data-arch], which don't sway */
+.footer-grass .sway[data-coloured] {
+    --pale: var(--marker-light);
+    --cream: var(--marker-orange);
+}
+
+.footer-grass g[data-coloured] [data-head] {
+    --cream: var(--marker-orange);
+    --mid: var(--marker-deep);
+    --olive: var(--marker-deep);
+}
+
+/* Hills: green and dark green pebbles with the tan ones in orange */
+.footer-grass g[data-arch][data-coloured] {
+    --olive: var(--marker-orange);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marker svg,
+    .footer-grass .sway path,
+    .footer-grass g[data-arch] path {
+        transition: none;
+    }
+}
+
 /* Where the whole figure is: HeaderCharacter moves it with --at-x/--at-y
    when it jumps down to the footer. (The roll to the theme button animates
    this element's transform directly instead.) */
@@ -399,6 +515,28 @@
 .header-char .hc-thigh-b { transform: rotate(calc(var(--thigh-b, 0) * 1deg)); }
 .header-char .hc-shin-a { transform: rotate(calc(var(--shin-a, 0) * 1deg)); }
 .header-char .hc-shin-b { transform: rotate(calc(var(--shin-b, 0) * 1deg)); }
+
+/* Delight (HeaderCharacter's DELIGHT): is-lit lifts the brows, is-glad swaps
+   the eyes for two arcs */
+.header-char .hc-brows {
+    transition: transform 0.2s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+.header-char.is-lit .hc-brows {
+    transform: translateY(-1.4px);
+}
+
+.header-char .hc-glad {
+    opacity: 0;
+}
+
+.header-char.is-glad .hc-glad {
+    opacity: 1;
+}
+
+.header-char.is-glad .hc-eyes {
+    opacity: 0;
+}
 
 @keyframes hc-blink {
     0%, 93%, 100% { transform: scaleY(1); }

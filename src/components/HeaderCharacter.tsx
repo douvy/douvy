@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { FIRST_FLOWER, fetchMarker, layMarker, markerOut, type Marker } from './marker';
 import { callButterfly, type VisitingButterfly } from './headerButterfly';
 
 // One line colour, and a fill that matches the header background
@@ -51,6 +52,41 @@ const BUTTERFLY_CALL_PX = 24;
 const BUTTERFLY_LEAVE_PX = 200;
 // How long it sits on the head before flying home on its own
 const BUTTERFLY_STAY_MS = 3500;
+
+// End of the page, before the butterfly: it throws a marker down to the
+// footer strip (marker.ts). Once per page load, after the page has been
+// still this long.
+const MARKER_AFTER_MS = 600;
+// Under the line to fetch it
+const MARKER_FETCH_MS = 260;
+// Up with it balanced on its head: slower than usual, it is heavy
+const MARKER_RISE_RATE = 0.085;
+// ...holds it there this long once up, the marker rocking to a stop
+const MARKER_SHOW_MS = 560;
+const MARKER_ROCK = 9; // degrees, at first
+// Then dips this far and for this long before bucking it off
+const MARKER_DIP = 0.66;
+const MARKER_DIP_MS = 210;
+// The buck: up fast, and the marker leaves this long after it starts
+const MARKER_BUCK_RATE = 0.5;
+const MARKER_LEAVES_MS = 70;
+// Stays stretched up this long afterwards, watching it fall
+const MARKER_WATCH_MS = 1100;
+
+// The first flower someone colours in with the marker: it is delighted, once.
+// Brows up and eyes on the flower, a small dip, then up on its toes with its
+// eyes squeezed into two arcs, bouncing twice and rocking its head; then its
+// eyes open on the flower again and it settles.
+const DELIGHT = {
+  noticeMs: 130, // brows up, looking, the dip
+  firstBounceMs: 300, // from the eyes closing to the second bounce
+  gladMs: 620, // the rest of the time the eyes stay closed
+  lingerMs: 520, // eyes open, still looking at the flower
+  dip: -2.4, // kicks to the squash spring: down, then up
+  spring: 3.6,
+  bounce: [-36, -27], // kicks to the head-bob spring; negative is up
+  rock: 6, // degrees, dying away
+} as const;
 
 // The line is redrawn with a different wobble this often, cycling through
 // these noise seeds - the "boil" of hand-drawn animation
@@ -222,7 +258,17 @@ function Hand({ x }: { x: number }): React.ReactElement {
  * stop. The limbs, squash and head bob are springs stepped in the loop. It goes
  * home when you scroll away or click it again.
  *
- * At the very bottom of the page the footer's butterfly flies up and lands
+ * At the very bottom of the page it first throws a marker down (marker.ts):
+ * it goes under the line and comes back up slowly with the marker balanced
+ * across its head, eyes turned up at it while it rocks to a stop. Then it
+ * dips and bucks the marker off, and stays on its toes watching it fall and
+ * bounce on the hills of the footer strip. The marker stays there to be
+ * picked up and coloured with.
+ *
+ * The first time a flower is coloured in with it, the figure is delighted
+ * (DELIGHT): the one time its eyes close into a smile.
+ *
+ * Then the footer's butterfly flies up and lands
  * on its head (headerButterfly.ts). It comes up to watch it arrive, then
  * holds still looking up at it. It stays a few seconds, then flies home
  * (sooner if you scroll away).
@@ -259,7 +305,8 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
     const gaze = { ...GAZE_REST };
     // Tricks: 'duck' and 'drop' are under the line, 'out' is the whole head
     // loose and on the move, 'sitting' is the whole head at rest on an arch
-    let trick: 'none' | 'duck' | 'out' | 'drop' | 'sitting' = 'none';
+    // 'toss' is the marker throw, where `act` says how far up it is
+    let trick: 'none' | 'duck' | 'out' | 'drop' | 'sitting' | 'toss' = 'none';
     let rolling = false;
     // The body: which pose its springs are heading for, and the springs
     let pose: Pose = 'tucked';
@@ -292,6 +339,19 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
     // One visit per trip to the bottom; scrolling away re-arms it
     let visited = false;
     let landedAt: number | null = null;
+    // The marker: on its head before the throw, then in the air from it
+    let carried: Marker | null = null;
+    let thrown: Marker | null = null;
+    // Which part of the throw it is in, and when the carry began
+    let act: 'none' | 'carry' | 'dip' | 'buck' = 'none';
+    let carriedAt = 0;
+    // How long the figure stays stretched up watching the marker fall
+    let watchUntil = 0;
+    let lastThrowTry = -Infinity;
+    // Delight at the first coloured flower: where the flower is while it
+    // lasts, and when the head started rocking
+    let flower: { x: number; y: number } | null = null;
+    let rockingFrom: number | null = null;
 
     // Turns the eyes toward a point in the window. `reach` is how far the
     // pupils go (0 to GAZE).
@@ -328,7 +388,14 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
       // Asked for here rather than in the scroll handler: when the bottom is
       // first reached the strip may not have drawn its butterfly yet, and
       // there may be no further scroll event to try again on
-      if (atBottom && !visited && !guest && trick === 'none' && !reduceMotion && now - lastCall > 300) {
+      // The marker goes first; the butterfly waits for it to be out
+      if (atBottom && !markerOut() && trick === 'none' && sinceScroll > MARKER_AFTER_MS && now - lastThrowTry > 300) {
+        lastThrowTry = now;
+        if (reduceMotion) layMarker(link.getBoundingClientRect().right + Math.min(200, window.innerWidth * 0.3));
+        else void tossMarker();
+      }
+      if (thrown && thrown.state !== 'flying') thrown = null;
+      if (atBottom && !visited && !guest && trick === 'none' && !reduceMotion && markerOut() && now - lastCall > 300) {
         lastCall = now;
         // Lands on top of the head as it is when fully up
         const box = link.getBoundingClientRect();
@@ -340,8 +407,13 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
       // Comes up to watch the butterfly in, and stays up while it is there
       const hosting = guest !== null && guest.state !== 'leaving';
       if (hosting) target = PEEK.up;
+      if (now < watchUntil || flower) target = PEEK.hover;
       if (trick !== 'none') target = trick === 'out' || trick === 'sitting' ? PEEK.out : 0;
-      const rate = trick !== 'none' || target < peek ? DUCK_RATE : RISE_RATE;
+      let rate: number = trick !== 'none' || target < peek ? DUCK_RATE : RISE_RATE;
+      if (trick === 'toss') {
+        target = act === 'dip' ? MARKER_DIP : act === 'buck' ? PEEK.hover : PEEK.up;
+        rate = act === 'buck' ? MARKER_BUCK_RATE : act === 'dip' ? 0.2 : MARKER_RISE_RATE;
+      }
       peek += (target - peek) * rate;
 
       // Where to look
@@ -351,6 +423,12 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
         // Eyes on where it is going
         lookX = trickGaze.x;
         lookY = trickGaze.y;
+      } else if (flower) {
+        ({ x: lookX, y: lookY } = lookAt(flower.x, flower.y, true));
+      } else if (thrown) {
+        // Watches the marker all the way down
+        const at = thrown.position();
+        ({ x: lookX, y: lookY } = lookAt(at.x, at.y, true));
       } else if (guest) {
         // Can't take its eyes off the butterfly, coming or going
         const at = guest.position();
@@ -386,6 +464,11 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
           lean = Math.sign(flight.dx) * 13 * (1 - u) * (1 - u);
         }
       }
+      // Rocks its head from side to side, less each time
+      if (rockingFrom !== null && !flight) {
+        const since = now - rockingFrom;
+        lean = Math.sin(since / 85) * DELIGHT.rock * Math.exp(-since / 420);
+      }
       const to = POSES[pose];
       // In the air the shins flutter and it stretches with its speed;
       // sitting, each shin drifts slowly either side of its rest
@@ -417,6 +500,17 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
       link.style.setProperty('--peek-y', ((1 - peek) * TRAVEL + headBob.x).toFixed(2));
       link.style.setProperty('--gaze-x', gaze.x.toFixed(2));
       link.style.setProperty('--gaze-y', gaze.y.toFixed(2));
+
+      // The marker rides on top of the head, rocking less and less
+      if (carried) {
+        const box = link.getBoundingClientRect();
+        const unit = box.width / 34;
+        const since = now - carriedAt;
+        carried.carry(
+          { x: box.left + 17 * unit, y: box.top + (HEAD_TOP + (1 - peek) * TRAVEL + headBob.x) * unit + 1 },
+          Math.sin(since / 105) * MARKER_ROCK * Math.exp(-since / 520) - 3,
+        );
+      }
 
       const step = Math.floor(now / BOIL_MS) % BOIL_SEEDS.length;
       if (!reduceMotion && noise && step !== boilStep) {
@@ -540,6 +634,82 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
       await pause(380);
       if (cancelled) return;
       goHome();
+    };
+
+    const onFirstFlower = (event: Event): void => {
+      // Only if it is there to see it: peeking as usual, or sitting on a hill
+      if (reduceMotion || flower || (trick !== 'none' && trick !== 'sitting')) return;
+      event.preventDefault(); // seen: the marker stops sending these
+      void delight((event as CustomEvent<{ x: number; y: number }>).detail);
+    };
+
+    const delight = async (at: { x: number; y: number }): Promise<void> => {
+      const done = (): void => {
+        link.classList.remove('is-lit', 'is-glad');
+        flower = null;
+        rockingFrom = null;
+        if (!flight) lean = 0;
+      };
+      flower = at;
+      link.classList.add('is-lit');
+      squash.v = DELIGHT.dip;
+      await pause(DELIGHT.noticeMs);
+      if (cancelled) return done();
+      link.classList.add('is-glad');
+      squash.v = DELIGHT.spring;
+      headBob.v = DELIGHT.bounce[0];
+      rockingFrom = performance.now();
+      await pause(DELIGHT.firstBounceMs);
+      if (cancelled) return done();
+      headBob.v = DELIGHT.bounce[1];
+      await pause(DELIGHT.gladMs);
+      if (cancelled) return done();
+      link.classList.remove('is-glad');
+      await pause(DELIGHT.lingerMs);
+      done();
+    };
+
+    // The marker throw, start to finish
+    const tossMarker = async (): Promise<void> => {
+      trick = 'duck';
+      await pause(MARKER_FETCH_MS);
+      if (cancelled) return;
+      const box = link.getBoundingClientRect();
+      const marker = fetchMarker(box.top + 30 * (box.width / 34));
+      if (!marker) {
+        // Nothing to land on yet: leave it a while before ducking again
+        trick = 'none';
+        lastThrowTry = performance.now() + 1200;
+        return;
+      }
+      // Up with it, eyes on it
+      carried = marker;
+      carriedAt = performance.now();
+      trickGaze = { x: 0.2, y: -GAZE };
+      trick = 'toss';
+      act = 'carry';
+      const giveUpAt = performance.now() + 1500;
+      while (peek < 0.92 && performance.now() < giveUpAt) {
+        await pause(30);
+        if (cancelled) return;
+      }
+      await pause(MARKER_SHOW_MS);
+      if (cancelled) return;
+      // Down a little, pressing itself flat, then up hard
+      act = 'dip';
+      squash.v = -2.6;
+      await pause(MARKER_DIP_MS);
+      if (cancelled) return;
+      act = 'buck';
+      squash.v = 3.6;
+      await pause(MARKER_LEAVES_MS);
+      if (cancelled) return;
+      carried = null;
+      marker.launch();
+      thrown = marker;
+      watchUntil = performance.now() + MARKER_WATCH_MS;
+      act = 'none';
+      trick = 'none';
     };
 
     // The top of the highest arch of the footer strip that is on screen, in
@@ -700,12 +870,16 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
     link.addEventListener('pointerleave', onLeave);
     link.addEventListener('click', onClick);
     window.addEventListener('resize', onResize);
+    window.addEventListener(FIRST_FLOWER, onFirstFlower);
     return () => {
       cancelled = true;
+      // Never left sitting on a head that is no longer there
+      carried?.launch();
       guestRef.current?.destroy();
       guestRef.current = null;
       running.forEach((animation) => animation.cancel());
-      link.classList.remove('is-trick', 'is-away', 'is-sprawled');
+      link.classList.remove('is-trick', 'is-away', 'is-sprawled', 'is-lit', 'is-glad');
+      window.removeEventListener(FIRST_FLOWER, onFirstFlower);
       link.removeEventListener('click', onClick);
       window.removeEventListener('resize', onResize);
       rollRef.current = null;
@@ -766,9 +940,17 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
                   <circle cx="19.9" cy="26.9" r="0.88" className="hc-dot" />
                   <path d="M22.3 26.6C21.6 24.8 18.7 24.6 17.5 26.1" className="hc-ink" strokeWidth="1" />
                 </g>
+                {/* Eyes squeezed shut in a smile: shown instead of the eyes
+                    for a moment when it is delighted (is-glad) */}
+                <g className="hc-glad">
+                  <path d="M9.3 27.7Q11.2 24.7 13.2 27.5" className="hc-ink" strokeWidth="1" />
+                  <path d="M17.5 27.8Q19.9 24.4 22.3 27.7" className="hc-ink" strokeWidth="1" />
+                </g>
                 {/* One brow slanting in, one flat - the deadpan look */}
-                <path d="M9.2 22.5L13.4 23.6" className="hc-thin" />
-                <path d="M17.7 23.9L22.9 24" className="hc-thin" />
+                <g className="hc-brows">
+                  <path d="M9.2 22.5L13.4 23.6" className="hc-thin" />
+                  <path d="M17.7 23.9L22.9 24" className="hc-thin" />
+                </g>
               </g>
               <path d={HAIR} className="hc-shape" />
             </g>

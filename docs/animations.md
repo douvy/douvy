@@ -8,6 +8,7 @@ Three pieces, all client-side, that work together on the home page.
 | Footer strip | `src/components/FooterGrass.tsx` (React) + `src/components/footerPlants.ts` (drawing) | Band of illustrated plants pinned to the bottom of the window |
 | Daisy | `src/components/blowDaisy.ts` | A daisy from the strip floats up to the profile picture and gets blown apart |
 | Header character | `src/components/HeaderCharacter.tsx`, `src/components/headerButterfly.ts` + `.header-char` in `globals.css` | Head and hands peeking over the header border; ducks when the page scrolls |
+| Marker | `src/components/marker.ts` + `.marker` in `globals.css` | The header character throws it down to the footer strip; it can be picked up and used to colour in the strip |
 
 ## Profile picture
 
@@ -105,11 +106,72 @@ The profile picture's script calls `findCollageDaisy()` and, if it gets one,
 - Drawn in a 34x34 box, line at y=30. `--u` (px per drawing unit) sets size.
 - Reduced motion: stays up, no ducking, boil or blink.
 
+## Marker
+
+- Thrown once per page load, the first time the page is at the bottom and
+  has been still for `MARKER_AFTER_MS`. `tossMarker` in
+  `HeaderCharacter.tsx` is the performance: under the line to fetch it
+  (`fetchMarker`), up slowly with it across its head (`trick === 'toss'`,
+  `act === 'carry'`; the loop calls `marker.carry()` every frame with the
+  top of the head and a rocking tilt that dies away), a dip, then a buck
+  that ends in `marker.launch()`. It stays stretched up for
+  `MARKER_WATCH_MS`, eyes on the marker. The butterfly waits for all of it
+  (`markerOut()`).
+- The marker is one object with four states. `carried`: placed by the
+  header character, clipped at the header line. `flying`: stepped in its
+  own rAF loop (gravity, a bounce on each landing, then a spring that turns
+  it to lie along the slope). `resting`: no loop; it is a child of
+  `.footer-grass`, so it slides away and back with the strip. `held`:
+  follows the pointer, tip first, and colours in what it touches. Letting go
+  drops it from where it is.
+- Each landing flattens it (`squash`, which fades in a few frames) and
+  knocks aside the plants rooted nearby (`knock`): a short rotation added on
+  top of their own sway with `composite: 'add'`.
+- The ground is the top of the strip's hills. `FooterGrass` writes each one
+  as `data-arch="x,y,span,rise"` and `hills()` turns those into a height and
+  slope for any x.
+- In the air and in the hand it lives in `.marker-air`, a fixed layer on the
+  body, because the strip clips its contents.
+- Colouring (`readStrip`): as the tip moves, swaying plants near it are
+  tested shape by shape with `isPointInFill`, in the plant's own coordinates
+  so the sway is accounted for; hills are tested against their mound shape,
+  and only the one on top at that point counts. Whatever is touched gets
+  `data-coloured` on its `<g>`, and `globals.css` overrides the palette
+  variables there: blues to green, tans to light green (orange on a hill),
+  daisy heads to orange petals round a green centre. The loose specks in
+  the air are left alone. Nothing is saved.
+- Only the marker has `touch-action: none`; the page scrolls as usual
+  everywhere else.
+- Reduced motion: no throw, squash or knocks. The marker is laid on the
+  ground at the bottom of the page, and letting go puts it straight down.
+
 ## Debugging
 
 - Nothing animates: check that every frame image loaded - the script waits for
   all of them (`handleFrameSettled`).
 - Daisy never appears: confirm `.footer-grass g[data-daisy]` exists and that
   one is fully inside the window while the page is scrolled to the top.
+- Marker never appears: it needs `.footer-grass g[data-arch]` and the strip
+  fully up (no `is-hidden` / `is-peeking` class).
 - To watch the sequence repeatedly, lower `DAISY_STARTS_AT` and `DAISY_EVERY`
   in `ProfilePicture.tsx`.
+
+## First coloured flower
+
+The first time the marker colours a daisy, `marker.ts` sends `douvy:first-flower`
+on `window` (once per page load, with the head's position). `HeaderCharacter.tsx`
+answers with `DELIGHT`: brows up (`is-lit`), eyes on the flower, a dip, then eyes
+swapped for two arcs (`is-glad`), two bounces and a dying head rock, about 1.6s.
+Skipped under reduced motion and while a trick other than sitting is running.
+Debug: listen for the event in the console; check `#header-logo` classes.
+
+## Top of the page
+
+- Wide windows: plants are ~36px high in the text column, taller in the side
+  margins (`SIDE_BOOST`), dropped under the first project's description
+  (`TEXT_DROP`). Dust specks are left out of the margins (`dustAt`); stars stay.
+- Windows under 640px (touch or not): the planting is below the window; the
+  corner plants in `PHONE.right` / `PHONE.left` are planted at exact heights
+  (fractions of window height) and the butterfly sits among the right ones.
+  The strip is drawn once per load, so resizing needs a reload.
+- `.hotkey` badges are hidden on touch-only devices.

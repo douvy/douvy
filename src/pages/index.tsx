@@ -187,7 +187,7 @@ export default function Home(): React.ReactElement {
               <div className="clear-both w-full"></div>
               {/* Bio: four sentences up front (who, and the ask); the rest
                   opens on "more" */}
-              <div className={`pt-2 mt-4 md:mt-10 mb-8 sm:mb-0 leading-8 text-[15px] sm:text-[17px] italic ${theme === "dark" ? "text-muted" : "text-[#4c5461]"}`}>
+              <div className={`pt-2 mt-4 md:mt-6 mb-8 sm:mb-0 leading-8 text-[15px] sm:text-[17px] italic ${theme === "dark" ? "text-muted" : "text-[#4c5461]"}`}>
                 <p>
                   Design engineer, pattern matcher.
                   9+ years in crypto. I build with agents daily. Looking for a
@@ -216,14 +216,14 @@ export default function Home(): React.ReactElement {
                   href="https://x.com/douvy_"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block relative w-[118px] h-10 rounded-md overflow-hidden mr-3 ml-0 -mt-1.5 border-2 border-blue-base border-solid transition-colors duration-300 ease-in-out -translate-y-0.5 hover:border-blue-dark font-vulf"
+                  className="hotkey-button inline-block relative w-[118px] h-10 rounded-md overflow-hidden mr-3 ml-0 -mt-1.5 border-2 border-blue-base border-solid transition-colors duration-300 ease-in-out -translate-y-0.5 hover:border-blue-dark font-vulf"
                   aria-label="Twitter Profile - Press the 'x' key as a shortcut"
                 >
                   <span className="flex items-center justify-between w-full h-full px-2.5 text-white bg-blue-base transition-colors duration-300 ease-in-out hover:bg-blue-dark">
                     <span className="text-sm font-semibold italic">
                       Twitter
                     </span>
-                    <span className="flex items-center justify-center w-5 h-5 rounded ml-1 my-0 bg-blue-light border border-blue-highlight">
+                    <span className="hotkey flex items-center justify-center w-5 h-5 rounded ml-1 my-0 bg-blue-light border border-blue-highlight">
                       <span className="text-xs font-bold leading-none">X</span>
                     </span>
                   </span>
@@ -252,7 +252,7 @@ export default function Home(): React.ReactElement {
                   >
                     <span className="text-sm font-semibold italic">GitHub</span>
                     <span
-                      className={`flex items-center justify-center w-5 h-5 rounded ml-1 my-0 border ${
+                      className={`hotkey flex items-center justify-center w-5 h-5 rounded ml-1 my-0 border ${
                         theme === "dark"
                           ? "bg-dark-element border-dark-element-border"
                           : "bg-light-hotkey-bg border-light-element-border"

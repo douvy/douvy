@@ -28,9 +28,11 @@ export interface Plant {
   daisy?: DaisyShape & { headFrom: number };
   /**
    * Set on arches: the top of the rim, so the header character can sit on
-   * one (see HeaderCharacter.tsx).
+   * one (see HeaderCharacter.tsx). `span` and `rise` are the arc's width
+   * and how far its ends are below the top, which is what the marker needs
+   * to land anywhere along it (see marker.ts).
    */
-  arch?: { x: number; y: number };
+  arch?: { x: number; y: number; span: number; rise: number };
   duration: number;
   delay: number;
 }
@@ -88,6 +90,8 @@ export function buildPlants(
     archBase = 34,
     archScale = 1,
     flowerScale = 1,
+    extras = [],
+    dustAt = () => true,
   }: {
     /** How far above the ground the arches spring from; lower makes them shorter. */
     archBase?: number;
@@ -95,6 +99,17 @@ export function buildPlants(
     archScale?: number;
     /** Multiplies the size of the daisy heads. */
     flowerScale?: number;
+    /**
+     * Plants added at a given x and of an exact height in px, whatever
+     * `plantHeightAt` says there. A daisy's height is its stem's; the head
+     * stands above that.
+     */
+    extras?: { kind: "daisy" | "leaf"; x: number; height: number }[];
+    /**
+     * Whether the specks in the air (slivers and shards) are drawn at x.
+     * The four-point stars among them are drawn either way.
+     */
+    dustAt?: (x: number) => boolean;
   } = {}
 ): Plant[][] {
   const growAt = (x: number): number => plantHeightAt(x) / DESIGN_HEIGHT;
@@ -308,13 +323,16 @@ export function buildPlants(
 
   // Daisy: many narrow blunt petals around an oval two-ring centre. The whole
   // head is squashed and turned, as if seen at an angle.
-  const daisy = (x: number): Plant => {
+  // `exact` is for the extras: a stem of that many px, nearly upright
+  const daisy = (x: number, exact?: number): Plant => {
     const plant = draw();
-    const stem = stalk(x, between(96, 200), between(-15, 15));
+    const stem =
+      exact === undefined ? stalk(x, between(96, 200), between(-15, 15)) : stalk(x, exact / growAt(x), between(-4, 4));
     plant.inked([band(stem.points, between(3.2, 4.4), 0.85)], pick(["mid", "pale", "olive", "mid"] as const), 1.8);
 
     const [cx, cy] = stem.at(1);
-    const radius = between(17, 27) * flowerScale;
+    // (An extra is small, so it fits close to the edge of the window)
+    const radius = (exact === undefined ? between(17, 27) : between(16, 20)) * flowerScale;
     const squash = between(0.48, 1);
     const turn = jitter(0.6);
     // Flower space (polar) to the page: squash, then turn
@@ -567,9 +585,9 @@ export function buildPlants(
 
   // Large background leaf: one smooth edge, one toothed, with a vein running
   // out to each tooth
-  const toothedLeaf = (x: number): Plant => {
+  const toothedLeaf = (x: number, exact?: number): Plant => {
     const plant = draw();
-    const height = between(104, 218) * growAt(x);
+    const height = exact ?? between(104, 218) * growAt(x);
     const lean = between(-34, 34);
     const half = between(11, 20);
     const flip = random() < 0.5 ? -1 : 1; // which side carries the teeth
@@ -685,7 +703,7 @@ export function buildPlants(
         duration: 0,
         delay: 0,
         // The arc tops out `rise` above its base; the rim straddles it
-        arch: { x: x + span / 2, y: baseY - rise - rim / 2 },
+        arch: { x: x + span / 2, y: baseY - rise - rim / 2, span, rise },
       });
       x += span * between(0.42, 0.74);
     }
@@ -717,7 +735,8 @@ export function buildPlants(
         bits.push(oval(center, rx, between(0.6, 1.1), between(0, Math.PI)));
       }
     }
-    plant.fill(bits, "mark");
+    // Worked out either way, so leaving the dust out moves nothing else
+    if (dustAt(x)) plant.fill(bits, "mark");
 
     if (random() < 0.3) {
       const [sx, sy]: Point = [x + jitter(30), cy + jitter(20)];
@@ -761,6 +780,12 @@ export function buildPlants(
 
   const front: Plant[] = [];
   for (let x = 12; x < width; x += between(30, 60)) front.push(grassTuft(x, false));
+
+  // Drawn last so that asking for them doesn't change any other plant
+  extras.forEach((extra) => {
+    if (extra.kind === "daisy") middle.push(daisy(extra.x, extra.height));
+    else backdrop.push(toothedLeaf(extra.x, extra.height));
+  });
 
   return [backdrop, dots, back, mounds(), middle, front];
 }
