@@ -153,12 +153,14 @@ export default function Home(): React.ReactElement {
 
       <Header isProfilePictureVisible={isProfilePictureVisible} />
       {/* Hero Section */}
-      <div className="hero px-2.5 mt-32 sm:mt-36 mb-6">
+      <div className="hero px-2.5 mt-24 md:mt-36 mb-6">
         <div className="flex flex-col items-center">
           <div className="w-full md:w-10/12 lg:w-8/12 px-4">
             <div className="intro relative">
-              <div className="flex flex-row items-start justify-start flex-wrap">
-                <h1 className="name max-w-[300px] inline-block order-1 md:order-1 text-[57px] text-highlight leading-[1.3] mb-3 sm:mb-10">
+              {/* Below md the picture is centred against the two lines of
+                  the headline; from md up it hangs a little above them */}
+              <div className="flex flex-row items-center md:items-start justify-start flex-wrap">
+                <h1 className="name max-w-[300px] inline-block order-1 md:order-1 text-[57px] text-highlight leading-[1.3] mb-0 md:mb-10">
                   hello<span className="move ml-[3px]">,</span>
                   <br />
                   I'm{" "}
@@ -171,7 +173,7 @@ export default function Home(): React.ReactElement {
                 </h1>
                 <StripedFrame
                   patternId="diagonal-pattern-profile"
-                  className="float-right md:mt-[-20px] mt-[-35px] ml-auto order-2 md:order-2"
+                  className="float-right mt-0 md:mt-[-20px] ml-auto order-2 md:order-2"
                 >
                   <div
                     className={`relative z-10 border rounded-[2px] overflow-hidden transition-colors duration-300 ease-in-out ${
@@ -197,7 +199,7 @@ export default function Home(): React.ReactElement {
                     onClick={() => setIsBioOpen((open) => !open)}
                     aria-expanded={isBioOpen}
                     aria-controls="bio-more"
-                    className="italic underline decoration-dotted underline-offset-4 text-highlight hover:opacity-75 transition-opacity duration-200"
+                    className={`italic underline decoration-dotted underline-offset-4 hover:opacity-75 transition-opacity duration-200 ${theme === "dark" ? "text-highlight" : "text-[#2250c7]"}`}
                   >
                     {isBioOpen ? "less" : "more"}
                   </button>

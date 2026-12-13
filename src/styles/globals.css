@@ -181,6 +181,16 @@
     @apply max-w-[300px] inline-block;
 }
 
+/* A project's results (see Project.description): every paragraph after the
+   first is a little stronger than the description above it */
+.project-description p + p {
+    @apply font-medium text-primary;
+}
+
+.light .project-description p + p {
+    @apply text-[#1f2633];
+}
+
 .intro img {
     @apply float-right mr-2.5;
 }

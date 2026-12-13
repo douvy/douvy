@@ -84,7 +84,7 @@ const PHONE = {
   minPeek: 12,
   minHeight: 84,
   // Fully sunk after scrolling this fraction of the screen height
-  sinkOver: 0.9,
+  sinkOver: 0.45,
   // At the top of the page the planting is wholly below the window. What
   // shows is planted for the purpose, in the two bottom corners: a small
   // cluster of flowers on the right and a little foliage on the left.
@@ -94,12 +94,12 @@ const PHONE = {
   // The first daisy has its head wholly on screen, which makes it the one
   // the profile picture blows (see blowDaisy.ts).
   right: [
-    { kind: "daisy", fromEdge: 40, shows: 0.095 },
-    { kind: "daisy", fromEdge: 92, shows: 0.058 },
-    { kind: "daisy", fromEdge: 4, shows: 0.072 },
-    { kind: "leaf", fromEdge: 64, shows: 0.066 },
-    { kind: "leaf", fromEdge: 20, shows: 0.084 },
-    { kind: "leaf", fromEdge: 118, shows: 0.03 },
+    { kind: "daisy", fromEdge: 40, shows: 0.068 },
+    { kind: "daisy", fromEdge: 92, shows: 0.04 },
+    { kind: "daisy", fromEdge: 4, shows: 0.05 },
+    { kind: "leaf", fromEdge: 64, shows: 0.046 },
+    { kind: "leaf", fromEdge: 20, shows: 0.058 },
+    { kind: "leaf", fromEdge: 118, shows: 0.02 },
   ],
   left: [
     { kind: "leaf", fromEdge: 12, shows: 0.036 },
@@ -114,7 +114,7 @@ const PHONE = {
   // screen here and under the project titles, so it sits among the flowers
   // on the right instead: this far in from the edge and above the bottom
   butterflyLeft: "calc(100vw - 96px)",
-  butterflyUp: 18,
+  butterflyUp: 8,
 } as const;
 
 /** Room for the strip on a phone, from the measured room under the buttons. */

@@ -9,7 +9,11 @@ export interface Project {
   name: string;
   url?: string;
   categories: ProjectCategory[];
-  /** Each string renders as its own paragraph. */
+  /**
+   * Each string renders as its own paragraph. The first says what it is;
+   * any after it are results (a prize, a record), which the card sets
+   * apart: see `.project-description p + p` in globals.css.
+   */
   description: string[];
   images: ProjectImage[];
   /** The card at the top of the default view sits flush under the filter bar. */
@@ -88,8 +92,8 @@ export const PROJECTS: Project[] = [
     url: "https://dgenesis.io/",
     categories: ["NFT"],
     description: [
-      "Co-founded a collection of community-owned generative art. It sold out in two hours by word of mouth.",
-      "First L2 bridgeable NFT on Arbitrum.",
+      "Co-founded a collection of community-owned generative art.",
+      "Sold out in two hours by word of mouth. First L2 bridgeable NFT on Arbitrum.",
     ],
     images: [
       {
@@ -105,7 +109,8 @@ export const PROJECTS: Project[] = [
     name: "Cantoscan",
     categories: ["Tools"],
     description: [
-      "Built a block explorer in two weeks and won the grand prize at the Canto Hackathon. Look up any transaction, address, or smart contract in real time.",
+      "Built a block explorer in two weeks. Look up any transaction, address, or smart contract in real time.",
+      "Won the grand prize at the Canto Hackathon.",
     ],
     images: [
       { src: "/img/cantoscan.jpg", alt: "cantoscan" },
