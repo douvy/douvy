@@ -206,8 +206,8 @@ export default function Home(): React.ReactElement {
                   <p id="bio-more" className="mt-8">
                     I prototype and ship interfaces directly in the browser,
                     idea to production. We can build protocols that work better
-                    than financial institutions. Active in crypto and AI through
-                    research, trading, and posting on twitter.
+                    than financial institutions. I spend the rest of my time
+                    researching, trading, and shitposting on Twitter.
                   </p>
                 )}
               </div>
