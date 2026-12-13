@@ -88,6 +88,9 @@ const DELIGHT = {
   rock: 6, // degrees, dying away
 } as const;
 
+// The butterfly sets off for the head this long after the delight ends
+const BUTTERFLY_AFTER_DELIGHT_MS = 350;
+
 // The line is redrawn with a different wobble this often, cycling through
 // these noise seeds - the "boil" of hand-drawn animation
 const BOIL_MS = 170;
@@ -268,7 +271,7 @@ function Hand({ x }: { x: number }): React.ReactElement {
  * The first time a flower is coloured in with it, the figure is delighted
  * (DELIGHT): the one time its eyes close into a smile.
  *
- * Then the footer's butterfly flies up and lands
+ * After that, the footer's butterfly flies up and lands
  * on its head (headerButterfly.ts). It comes up to watch it arrive, then
  * holds still looking up at it. It stays a few seconds, then flies home
  * (sooner if you scroll away).
@@ -352,6 +355,9 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
     // lasts, and when the head started rocking
     let flower: { x: number; y: number } | null = null;
     let rockingFrom: number | null = null;
+    // When the delight ended. The butterfly waits for that, so its visit
+    // answers the first coloured plant.
+    let delightedAt: number | null = null;
 
     // Turns the eyes toward a point in the window. `reach` is how far the
     // pupils go (0 to GAZE).
@@ -395,7 +401,8 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
         else void tossMarker();
       }
       if (thrown && thrown.state !== 'flying') thrown = null;
-      if (atBottom && !visited && !guest && trick === 'none' && !reduceMotion && markerOut() && now - lastCall > 300) {
+      const invited = delightedAt !== null && now - delightedAt > BUTTERFLY_AFTER_DELIGHT_MS;
+      if (atBottom && !visited && !guest && trick === 'none' && !reduceMotion && invited && now - lastCall > 300) {
         lastCall = now;
         // Lands on top of the head as it is when fully up
         const box = link.getBoundingClientRect();
@@ -649,6 +656,7 @@ export default function HeaderCharacter({ visible, theme, onBonk, rollRef }: Hea
         flower = null;
         rockingFrom = null;
         if (!flight) lean = 0;
+        delightedAt = performance.now();
       };
       flower = at;
       link.classList.add('is-lit');

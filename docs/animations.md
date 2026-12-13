@@ -163,6 +163,7 @@ on `window` (once per page load, with the head's position). `HeaderCharacter.tsx
 answers with `DELIGHT`: brows up (`is-lit`), eyes on the flower, a dip, then eyes
 swapped for two arcs (`is-glad`), two bounces and a dying head rock, about 1.6s.
 Skipped under reduced motion and while a trick other than sitting is running.
+The butterfly's visit to the head waits until this has finished.
 Debug: listen for the event in the console; check `#header-logo` classes.
 
 ## Top of the page
