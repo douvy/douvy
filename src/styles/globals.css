@@ -251,8 +251,12 @@
        at the top of the page, so FooterGrass lifts it into that part. */
     bottom: var(--butterfly-bottom, 76px);
     transform: rotate(-17deg);
-    /* A single warm accent, used nowhere else in the strip */
-    --accent: #e2683f;
+    /* Its own colours, not the strip's blues: orange panels and black
+       borders with the cream spots. The orange is the marker's
+       (--marker-orange), the only sign of it before the marker is used. */
+    --accent: #f2671f;
+    --mid: #f2671f;
+    --deep: #08090b;
 }
 
 .footer-grass .butterfly-wing {
