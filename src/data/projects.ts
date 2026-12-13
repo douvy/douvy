@@ -143,6 +143,16 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: "propix",
+    name: "Propix Agent",
+    categories: ["AI"],
+    description: [
+      "An autonomous AI agent that picks NFL and NBA player props. It weighs projections, injuries, news, and DraftKings odds before deciding whether to place a bet and how much to wager.",
+      "Experiment concluded after 79 bets. 49–30. 62% win rate. +16% ROI.",
+    ],
+    images: [{ src: "/img/propix-card.jpg", alt: "Propix Agent" }],
+  },
+  {
     id: "remilianet",
     name: "RemiliaNET Stats",
     url: "https://remiliastats.com/",
@@ -154,16 +164,6 @@ export const PROJECTS: Project[] = [
       { src: "/img/remilia-stats.jpg", alt: "RemiliaNET" },
       { src: "/img/remilia-stats-1.jpg", alt: "RemiliaNET" },
     ],
-  },
-  {
-    id: "propix",
-    name: "Propix Agent",
-    categories: ["AI"],
-    description: [
-      "An autonomous AI agent that picks NFL and NBA player props. It weighs projections, injuries, news, and DraftKings odds before deciding whether to place a bet and how much to wager.",
-      "Experiment concluded after 79 bets. 49–30. 62% win rate. +16% ROI.",
-    ],
-    images: [{ src: "/img/propix-card.jpg", alt: "Propix Agent" }],
   },
   {
     id: "zaarflip",
