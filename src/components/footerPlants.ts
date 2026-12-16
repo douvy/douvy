@@ -2,7 +2,7 @@
 // screen-print style. Pure data in, SVG path data out - the React side lives
 // in FooterGrass.tsx. See docs/animations.md.
 
-import type { DaisyShape } from "@/components/blowDaisy";
+import { DAISY_INK, type DaisyShape } from "@/components/blowDaisy";
 
 /** The height the plant sizes below were drawn for; other heights scale them. */
 const DESIGN_HEIGHT = 230;
@@ -328,7 +328,9 @@ export function buildPlants(
     const plant = draw();
     const stem =
       exact === undefined ? stalk(x, between(96, 200), between(-15, 15)) : stalk(x, exact / growAt(x), between(-4, 4));
-    plant.inked([band(stem.points, between(3.2, 4.4), 0.85)], pick(["mid", "pale", "olive", "mid"] as const), 1.8);
+    // The outlines' weights are DAISY_INK: the daisy that flies (blowDaisy.ts)
+    // is drawn with the same pen
+    plant.inked([band(stem.points, between(3.2, 4.4), 0.85)], pick(["mid", "pale", "olive", "mid"] as const), DAISY_INK.stem);
 
     const [cx, cy] = stem.at(1);
     // (An extra is small, so it fits close to the edge of the window)
@@ -360,7 +362,7 @@ export function buildPlants(
         at(core * 0.8, angle + step * 0.75),
       ]);
     }
-    plant.inked(petals, "cream", 1.5);
+    plant.inked(petals, "cream", DAISY_INK.petals);
 
     const ringOf = (r: number, offset: number): Point[] => {
       const points: Point[] = [];
@@ -372,8 +374,8 @@ export function buildPlants(
       return points;
     };
     const colour = pick(["mid", "olive", "mid"] as const);
-    plant.inked([ringOf(core, 0)], colour, 2);
-    plant.inked([ringOf(core * between(0.42, 0.55), jitter(core * 0.18))], colour === "mid" ? "pale" : "cream", 1.2);
+    plant.inked([ringOf(core, 0)], colour, DAISY_INK.centre);
+    plant.inked([ringOf(core * between(0.42, 0.55), jitter(core * 0.18))], colour === "mid" ? "pale" : "cream", DAISY_INK.eye);
     return {
       x,
       shapes: plant.shapes,

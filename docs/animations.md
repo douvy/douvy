@@ -51,8 +51,27 @@ The profile picture's script calls `findCollageDaisy()` and, if it gets one,
 - `findCollageDaisy` picks one whose head is fully on screen. If there is
   none (strip not drawn yet, or scrolled away) the profile picture just opens
   its mouth and tries again on its next cycle.
-- The flying daisy is a redrawn copy with separate petals, placed exactly over
-  the original, which is then hidden. Each daisy is used once per page load.
+- The flying daisy is the strip's own drawing (`lifted` in `blowDaisy.ts`): the
+  head's shapes petal by petal, and the top of the stem, read from the paths
+  in the strip and their colours as computed (so a coloured-in daisy flies
+  coloured, and light mode has its own ink). Nothing changes on the frame it
+  leaves. Each daisy is used once per page load.
+- The stem is cut where it will meet the frame's bottom border at rest. The
+  stub stays in the strip (`clip-path` on its two paths) and springs back.
+- Outline weights are `DAISY_INK`, shared with `footerPlants.ts`. The flower
+  grows about 1.6x on the way up and its outlines do not
+  (`vector-effect: non-scaling-stroke`); grown with it they turn it black.
+  On a phone the frame is smaller than a strip daisy, the flower shrinks,
+  and the outlines shrink with it.
+- `lifted` depends on how `footerPlants.ts` draws a daisy: paths in the order
+  stem, petals, centre, eye, each a fill then its outline, with the stem as
+  one band. If that changes it returns nothing and a made-up daisy (`drawn`)
+  flies, which is also what happens when the strip has no daisy in reach.
+- The flight in order: pluck (pulls up 3px, snaps free at 240ms), climb
+  (6.4s, sampled into 110 steps; the stem trails the head by 3 steps),
+  settle (a damped rock about the stem's foot, 1.5s; she blinks at it), wait,
+  blow (petals stay on the bending head until their own turn, tumble, and
+  sink at the end; two hold on a little longer), then what is left sinks.
 - It lives in a fixed full-window layer on `document.body`, because the
   picture's frame clips its contents and the petals need to leave it.
 
@@ -151,6 +170,9 @@ The profile picture's script calls `findCollageDaisy()` and, if it gets one,
   all of them (`handleFrameSettled`).
 - Daisy never appears: confirm `.footer-grass g[data-daisy]` exists and that
   one is fully inside the window while the page is scrolled to the top.
+- Daisy changes look as it lifts off: `lifted` gave up and `drawn` is flying.
+  The flying layer (`body > div[aria-hidden]`, z-index 40) has `<polygon>`s
+  when it is drawn and only `<path>`s when it is lifted.
 - Marker never appears: it needs `.footer-grass g[data-arch]` and the strip
   fully up (no `is-hidden` / `is-peeking` class).
 - To watch the sequence repeatedly, lower `DAISY_STARTS_AT` and `DAISY_EVERY`

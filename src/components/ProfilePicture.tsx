@@ -126,9 +126,13 @@ export default function ProfilePicture(): React.ReactElement {
         // blow. A click/tap during the wait makes her blow right away.
         flower.hover();
         daisyWaiting = true;
-        await sleep(1500);
+        // She blinks at it as it comes to rest in front of her: the one blink
+        // that answers the daisy, where the others only pass the time
+        await sleep(350);
         if (!blowNow) await blink();
-        if (!blowNow) await sleep(1300);
+        if (!blowNow) await sleep(1400);
+        if (!blowNow) await blink();
+        if (!blowNow) await sleep(900);
         daisyWaiting = false;
 
         show(mouthOpenSrc);
